@@ -1784,27 +1784,27 @@
           <div class="feature-content">
             <div class="border-t border-white/10 pt-5">
             ${swBar('canvas', [['txtimg', 'Text to image'], ['meme', 'Meme thumbnail'], ['qanime', 'Quotes anime'], ['peak', 'Peak thumbnail'], ['qchar', 'Quoted char'], ['timothy', 'Timothy Ronald']], 3)}
-            <div class="sw-panel space-y-3${swHid('canvas','txtimg')}" data-k="txtimg">
+            <div class="sw-panel space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4${swHid('canvas','txtimg')}" data-k="txtimg">
               <p class="text-[11px] text-zinc-400 font-semibold">Buat Gambar dari Teks</p>
               <textarea id="txtimg-text" rows="3" placeholder="Tulis teks di sini... (pisah baris dengan | untuk baris manual)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white resize-none"></textarea>
               <button onclick="generateTextImage()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Gambar</button>
               <div id="txtimg-result" class="hidden mt-3"></div>
             </div>
-            <div class="sw-panel space-y-3${swHid('canvas','meme')}" data-k="meme">
+            <div class="sw-panel space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4${swHid('canvas','meme')}" data-k="meme">
               <p class="text-[11px] text-zinc-400 font-semibold">Thumbnail YT &quot;Ketagihan&quot;</p>
               <input type="text" id="meme-title" maxlength="60" placeholder="Judul (cth: Vibe Coder?)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <input type="text" id="meme-desc" maxlength="120" placeholder="Deskripsi (cth: Vibe Coder...)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <button onclick="generateMeme()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Thumbnail</button>
               <div id="meme-result" class="hidden mt-3"></div>
             </div>
-            <div class="sw-panel space-y-3${swHid('canvas','qanime')}" data-k="qanime">
+            <div class="sw-panel space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4${swHid('canvas','qanime')}" data-k="qanime">
               <p class="text-[11px] text-zinc-400 font-semibold">Buat gambar quote bergaya anime</p>
               <textarea id="qanime-text" rows="3" maxlength="300" placeholder="Tulis quote... (cth: debu di dalam belenggu, senja di tutupi kelabu)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white resize-none"></textarea>
               <input type="text" id="qanime-user" maxlength="40" placeholder="Nama (opsional)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <button onclick="generateQuotesAnime()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Quote</button>
               <div id="qanime-result" class="hidden mt-3"></div>
             </div>
-            <div class="sw-panel space-y-3${swHid('canvas','peak')}" data-k="peak">
+            <div class="sw-panel space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4${swHid('canvas','peak')}" data-k="peak">
               <p class="text-[11px] text-zinc-400 font-semibold">Thumbnail YouTube &quot;Seberapa Peak...&quot; (Kok Bisa?)</p>
               <input type="text" id="pk-text" maxlength="90" placeholder="Teks (cth: Seberapa Peak Minecraft Jaman Dulu?)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <input type="text" id="pk-ch" maxlength="40" placeholder="Nama channel (default: Kok Bisa?)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
@@ -1815,7 +1815,7 @@
               <button onclick="peakRun()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Peak Thumbnail</button>
               <div id="pk-result" class="hidden mt-3"></div>
             </div>
-            <div class="sw-panel space-y-3${swHid('canvas','qchar')}" data-k="qchar">
+            <div class="sw-panel space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4${swHid('canvas','qchar')}" data-k="qchar">
               <p class="text-[11px] text-zinc-400 font-semibold">Quote bergaya karakter anime + nama</p>
               <textarea id="qc-text" rows="3" maxlength="300" placeholder="Tulis quote... (cth: Aku lelah tapi harus tetap jalan.)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white resize-none"></textarea>
               <input type="text" id="qc-name" maxlength="40" placeholder="Nama (default: Irfan)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
@@ -1833,7 +1833,7 @@
               <button onclick="quotedCharRun()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Quoted Char</button>
               <div id="qc-result" class="hidden mt-3"></div>
             </div>
-            <div class="sw-panel space-y-3${swHid('canvas','timothy')}" data-k="timothy">
+            <div class="sw-panel space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4${swHid('canvas','timothy')}" data-k="timothy">
               <p class="text-[11px] text-zinc-400 font-semibold">Timothy Ronald &quot;Lu Gak Capek...&quot;</p>
               <input type="text" id="tm-text" maxlength="85" placeholder="Lanjutan teks (cth: Nonton series isi ceritanya salah paham?)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <input type="text" id="tm-title" maxlength="90" placeholder="Judul video YouTube (opsional)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
@@ -2981,7 +2981,7 @@
   const _rmbgCache = new WeakMap();
   document.addEventListener('change', (ev) => {
     const t = ev.target;
-    if (t && (t.id === 'rmbg-file' || t.id === 'rmbg2-file') && t.files && t.files[0]) {
+    if (t && (t.id === 'rmbg-file' || t.id === 'rmbg2-file' || t.id === 'ilimg-file' || t.id === 'qc-file') && t.files && t.files[0]) {
       const f = t.files[0];
       const pr = rmbgReadBytes(f); pr.catch(() => {});
       _rmbgCache.set(f, pr);
@@ -3301,9 +3301,18 @@
       return true;
     } catch (e) { return false; }
   }
+  async function _cvBytes(file) {
+    return await (_rmbgCache.get(file) || rmbgReadBytes(file));
+  }
   async function _cvFileImg(file) {
-    let blob = file;
-    try { const bytes = await rmbgReadBytes(file); blob = new Blob([bytes], { type: file.type || 'image/jpeg' }); } catch (e) {}
+    let bytes = null;
+    try { bytes = await _cvBytes(file); } catch (e) {}
+    if (!bytes) {
+      try { return await createImageBitmap(file); }
+      catch (e) { throw new Error('File tidak bisa dibaca. Pilih ulang fotonya, atau salin dulu ke penyimpanan internal.'); }
+    }
+    const blob = new Blob([bytes], { type: file.type || 'image/jpeg' });
+    try { return await createImageBitmap(blob); } catch (e) {}
     const url = URL.createObjectURL(blob);
     try { return await _cvLoadImg(url, false); } finally { URL.revokeObjectURL(url); }
   }
@@ -3742,17 +3751,21 @@
   // ── iLoveIMG Upscale (/api/iloveimg) ──
   async function _ilimgPrepare(file) {
     const LIM = 4 * 1024 * 1024;
-    let blob;
-    try { blob = new Blob([await rmbgReadBytes(file)], { type: file.type || 'image/jpeg' }); }
-    catch (e) { throw new Error('Gagal membaca file. Coba pilih ulang fotonya.'); }
-    if (blob.size <= LIM) return { blob, name: file.name };
+    let bytes = null;
+    try { bytes = await _cvBytes(file); } catch (e) {}
+    if (bytes && bytes.byteLength && bytes.byteLength <= LIM) {
+      return { blob: new Blob([bytes], { type: file.type || 'image/jpeg' }), name: file.name };
+    }
+    // file besar, atau tidak bisa dibaca byte-nya: decode lalu kompres ulang jadi JPEG
     const im = await _cvFileImg(file);
-    let k = Math.sqrt(LIM / blob.size) * 0.9;
-    for (let i = 0; i < 5; i++) {
+    const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height;
+    let k = bytes ? Math.sqrt(LIM / bytes.byteLength) * 0.9 : Math.min(1, 2400 / Math.max(w0, h0));
+    for (let i = 0; i < 6; i++) {
       const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(im.naturalWidth * k));
-      c.height = Math.max(1, Math.round(im.naturalHeight * k));
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      c.width = Math.max(1, Math.round(w0 * k));
+      c.height = Math.max(1, Math.round(h0 * k));
+      const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, 0, 0, c.width, c.height);
       const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
       if (b && b.size <= LIM) return { blob: b, name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
       k *= 0.8;

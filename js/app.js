@@ -2901,11 +2901,55 @@
   }
 
   // ── Remove BG ──
+  // Baca file dengan beberapa cara (Android kadang menolak File.arrayBuffer() untuk file dari galeri/cloud).
+  function rmbgReadBytes(file) {
+    const tries = [
+      () => file.arrayBuffer(),
+      () => new Response(file).arrayBuffer(),
+      () => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error || new Error('FileReader')); r.readAsArrayBuffer(file); }),
+      () => file.slice(0, file.size, file.type).arrayBuffer(),
+    ];
+    return (async () => {
+      let last = null;
+      for (const t of tries) {
+        try { const b = await t(); if (b && b.byteLength) return b; } catch (e) { last = e; }
+      }
+      const err = new Error('read'); err.cause = last; throw err;
+    })();
+  }
+  // Baca langsung saat foto dipilih, supaya isinya sudah aman di memori sebelum tombol ditekan.
+  const _rmbgCache = new WeakMap();
+  document.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (t && (t.id === 'rmbg-file' || t.id === 'rmbg2-file') && t.files && t.files[0]) {
+      const f = t.files[0];
+      const pr = rmbgReadBytes(f); pr.catch(() => {});
+      _rmbgCache.set(f, pr);
+    }
+  });
   async function rmbgPrepare(file) {
     const MAX = 1280;
-    let bytes;
-    try { bytes = await file.arrayBuffer(); }
-    catch (e) { throw new Error('File tidak bisa dibaca. Pilih ulang fotonya lalu coba lagi.'); }
+    let bytes = null, readErr = null;
+    try { bytes = await (_rmbgCache.get(file) || rmbgReadBytes(file)); }
+    catch (e) {
+      readErr = e;
+      try { bytes = await rmbgReadBytes(file); } catch (e2) { readErr = e2; }
+    }
+    // Semua cara baca gagal: coba decode langsung dari File (tanpa baca byte manual)
+    if (!bytes) {
+      let direct = null, dw, dh;
+      try { direct = await createImageBitmap(file); dw = direct.width; dh = direct.height; } catch (e) {}
+      if (!direct) {
+        const why = (readErr && readErr.cause && readErr.cause.name) || (readErr && readErr.name) || 'unknown';
+        throw new Error('File tidak bisa dibaca (' + why + '). Coba pilih foto dari galeri/file manager lagi, atau salin fotonya ke penyimpanan internal dulu.');
+      }
+      const k0 = Math.min(1, MAX / Math.max(dw, dh));
+      const c0 = document.createElement('canvas'); c0.width = Math.max(1, Math.round(dw * k0)); c0.height = Math.max(1, Math.round(dh * k0));
+      const x0 = c0.getContext('2d'); x0.fillStyle = '#ffffff'; x0.fillRect(0, 0, c0.width, c0.height); x0.drawImage(direct, 0, 0, c0.width, c0.height);
+      const b0 = await new Promise(r => c0.toBlob(r, 'image/jpeg', 0.92));
+      if (!b0) throw new Error('Gagal memproses gambar.');
+      return b0;
+    }
     if (!bytes.byteLength) throw new Error('File kosong. Pilih ulang fotonya.');
     const fresh = new Blob([bytes], { type: file.type || 'image/jpeg' });
     let src = null, w, h, revoke = null;

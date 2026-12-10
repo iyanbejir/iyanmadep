@@ -1398,8 +1398,10 @@
 
   // ── STYLE SWITCH (grup tools) ────────────────────────────
   let toolSel = { am: 'v1', dl: 'mdown', wa: 'rch', canvas: 'txtimg', nt: 'tourl', rmbg: 'v1' };
-  function swBar(g, items) {
-    return `<div class="seg-switch sw mb-4">${items.map(([k, l]) => `<button type="button" data-k="${k}" onclick="swTool('${g}','${k}')" class="seg-btn ${toolSel[g] === k ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+  function swBar(g, items, cols) {
+    const grid = cols ? ` style="display:grid;grid-template-columns:repeat(${cols},1fr);overflow:visible"` : '';
+    const bst = cols ? ' style="padding:10px 4px;white-space:normal;text-align:center;line-height:1.2"' : '';
+    return `<div class="seg-switch sw mb-4"${grid}>${items.map(([k, l]) => `<button type="button" data-k="${k}" onclick="swTool('${g}','${k}')"${bst} class="seg-btn ${toolSel[g] === k ? 'active' : ''}">${l}</button>`).join('')}</div>`;
   }
   function swHid(g, k) { return toolSel[g] === k ? '' : ' hidden'; }
   function swTool(g, k) {
@@ -1781,7 +1783,7 @@
           </button>
           <div class="feature-content">
             <div class="border-t border-white/10 pt-5">
-            ${swBar('canvas', [['txtimg', 'Text to image'], ['meme', 'Meme thumbnail'], ['qanime', 'Quotes anime'], ['peak', 'Peak thumbnail'], ['qchar', 'Quoted char'], ['timothy', 'Timothy Ronald']])}
+            ${swBar('canvas', [['txtimg', 'Text to image'], ['meme', 'Meme thumbnail'], ['qanime', 'Quotes anime'], ['peak', 'Peak thumbnail'], ['qchar', 'Quoted char'], ['timothy', 'Timothy Ronald']], 3)}
             <div class="sw-panel space-y-3${swHid('canvas','txtimg')}" data-k="txtimg">
               <p class="text-[11px] text-zinc-400 font-semibold">Buat Gambar dari Teks</p>
               <textarea id="txtimg-text" rows="3" placeholder="Tulis teks di sini... (pisah baris dengan | untuk baris manual)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white resize-none"></textarea>
@@ -3299,6 +3301,12 @@
       return true;
     } catch (e) { return false; }
   }
+  async function _cvFileImg(file) {
+    let blob = file;
+    try { const bytes = await rmbgReadBytes(file); blob = new Blob([bytes], { type: file.type || 'image/jpeg' }); } catch (e) {}
+    const url = URL.createObjectURL(blob);
+    try { return await _cvLoadImg(url, false); } finally { URL.revokeObjectURL(url); }
+  }
   function _cvShow(id, canvas, fname, mime, q) {
     return new Promise((ok, no) => {
       canvas.toBlob(b => {
@@ -3604,8 +3612,7 @@
       let img;
       if (file) {
         if (!/^image\//.test(file.type)) throw new Error('File harus berupa gambar.');
-        objUrl = URL.createObjectURL(file);
-        img = await _cvLoadImg(objUrl, false);
+        img = await _cvFileImg(file);
       } else {
         let idx;
         if (/^\d$/.test(pick)) idx = Math.max(0, Math.min(_QC_CHARS.length - 1, parseInt(pick, 10) - 1));
@@ -3735,22 +3742,22 @@
   // ── iLoveIMG Upscale (/api/iloveimg) ──
   async function _ilimgPrepare(file) {
     const LIM = 4 * 1024 * 1024;
-    if (file.size <= LIM) return { blob: file, name: file.name };
-    const url = URL.createObjectURL(file);
-    try {
-      const im = await _cvLoadImg(url, false);
-      let k = Math.sqrt(LIM / file.size) * 0.9;
-      for (let i = 0; i < 5; i++) {
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(im.naturalWidth * k));
-        c.height = Math.max(1, Math.round(im.naturalHeight * k));
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
-        if (b && b.size <= LIM) return { blob: b, name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
-        k *= 0.8;
-      }
-      throw new Error('Gambar terlalu besar untuk diproses.');
-    } finally { URL.revokeObjectURL(url); }
+    let blob;
+    try { blob = new Blob([await rmbgReadBytes(file)], { type: file.type || 'image/jpeg' }); }
+    catch (e) { throw new Error('Gagal membaca file. Coba pilih ulang fotonya.'); }
+    if (blob.size <= LIM) return { blob, name: file.name };
+    const im = await _cvFileImg(file);
+    let k = Math.sqrt(LIM / blob.size) * 0.9;
+    for (let i = 0; i < 5; i++) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k));
+      c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+      if (b && b.size <= LIM) return { blob: b, name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
+      k *= 0.8;
+    }
+    throw new Error('Gambar terlalu besar untuk diproses.');
   }
   async function iloveimgRun() {
     const f = document.getElementById('ilimg-file')?.files?.[0];

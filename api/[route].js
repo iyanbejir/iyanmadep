@@ -4,7 +4,7 @@
 //
 // Endpoint (URL tidak berubah, frontend tetap memanggil /api/<nama> seperti biasa):
 //   igdl, mediadown, meme-ketagihan, removebg, shop, skiplink,
-//   tiktok-sticker, to-url, ytm-lyrics, ytm-search, dl (BARU: proxy unduh langsung)
+//   tiktok-sticker, to-url, ytm-lyrics, ytm-search, iloveimg, dl (BARU: proxy unduh langsung)
 //
 // Menambah fitur baru = tambah 1 entri di objek ROUTES di bagian bawah. Tidak makan slot lagi.
 
@@ -1112,6 +1112,91 @@ const handler = async (req, res) => {
 })();
 
 
+// ───────────── /api/iloveimg — AI Upscale 2x/4x (iLoveIMG) ─────────────
+// POST /api/iloveimg?scale=2|4   body: biner gambar (application/octet-stream), header x-filename / x-mime
+// Hasil upscale diunggah ke cdn.zass.in lalu dikembalikan sebagai { status, url, scale }.
+const r_iloveimg = (() => {
+  const crypto = require('node:crypto');
+  const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+  const BASE = 'https://www.iloveimg.com';
+  const CDN = 'https://cdn.zass.in';
+  const SERVERS = ['api1g', 'api2g', 'api3g', 'api8g', 'api9g', 'api10g', 'api11g', 'api12g', 'api13g', 'api14g', 'api15g', 'api16g', 'api17g', 'api18g', 'api19g', 'api20g', 'api21g', 'api22g', 'api24g', 'api25g'];
+
+  const taskId = (len = 180) => {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    return Array.from(crypto.randomBytes(len), b => chars[b % chars.length]).join('');
+  };
+
+  async function getToken() {
+    const r = await fetch(BASE + '/upscale-image', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error('iLoveIMG tidak merespons (HTTP ' + r.status + ').');
+    const html = await r.text();
+    const m = html.match(/iloveimgConfig\s*=\s*(\{[\s\S]*?\});/);
+    if (!m) throw new Error('Konfigurasi iLoveIMG tidak ditemukan.');
+    let cfg;
+    try { cfg = JSON.parse(m[1]); } catch (e) { throw new Error('Format konfigurasi iLoveIMG tidak valid.'); }
+    const c = html.match(/<meta[^>]+name=["']csrf-token["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*name=["']csrf-token["']/i);
+    if (!cfg || !cfg.token || !c) throw new Error('Token atau CSRF iLoveIMG tidak ditemukan.');
+    return { token: cfg.token, csrf: c[1] };
+  }
+
+  async function handler(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    const fail = (code, msg) => res.status(code).json({ status: false, message: msg });
+    if (req.method !== 'POST') return fail(405, 'Pakai POST');
+    const buf = req.rawBody;
+    if (!buf || !buf.length) return fail(400, 'Gambar kosong.');
+    const scale = Number((req.query && req.query.scale) || 2);
+    if (scale !== 2 && scale !== 4) return fail(400, 'Scale hanya tersedia 2x atau 4x.');
+
+    let filename = 'image.jpg';
+    try { filename = decodeURIComponent(req.headers['x-filename'] || '') || filename; } catch (e) {}
+    filename = filename.replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').slice(0, 80);
+    if (!/\.(png|jpe?g|webp)$/i.test(filename)) filename = crypto.randomBytes(8).toString('hex') + '.jpg';
+    const mime = String(req.headers['x-mime'] || '').startsWith('image/') ? String(req.headers['x-mime']) : 'image/jpeg';
+
+    try {
+      const task = taskId();
+      const { token, csrf } = await getToken();
+      const server = SERVERS[Math.floor(Math.random() * SERVERS.length)];
+      const headers = { Authorization: 'Bearer ' + token, Origin: BASE, Cookie: '_csrf=' + csrf, 'User-Agent': UA };
+
+      const up = new FormData();
+      up.append('name', filename);
+      up.append('chunk', '0');
+      up.append('chunks', '1');
+      up.append('task', task);
+      up.append('preview', '1');
+      up.append('file', new Blob([buf], { type: mime }), filename);
+      const ur = await fetch('https://' + server + '.iloveimg.com/v1/upload', { method: 'POST', headers, body: up, signal: AbortSignal.timeout(45000) });
+      if (!ur.ok) throw new Error('Upload ke iLoveIMG gagal (HTTP ' + ur.status + ').');
+      const uj = await ur.json().catch(() => ({}));
+      if (!uj.server_filename) throw new Error('Gagal mengunggah gambar ke iLoveIMG.');
+
+      const form = new FormData();
+      form.append('task', task);
+      form.append('server_filename', uj.server_filename);
+      form.append('scale', String(scale));
+      const sr = await fetch('https://' + server + '.iloveimg.com/v1/upscale', { method: 'POST', headers, body: form, signal: AbortSignal.timeout(60000) });
+      if (!sr.ok) throw new Error('Upscale gagal (HTTP ' + sr.status + '). Coba lagi.');
+      const out = Buffer.from(await sr.arrayBuffer());
+      if (!out.length) throw new Error('Hasil upscale kosong.');
+
+      const cf = new FormData();
+      cf.append('file', new Blob([out], { type: 'image/jpeg' }), crypto.randomBytes(8).toString('hex') + '.jpg');
+      const cr = await fetch(CDN + '/upload', { method: 'POST', body: cf, signal: AbortSignal.timeout(60000) });
+      if (!cr.ok) throw new Error('Gagal menyimpan hasil (HTTP ' + cr.status + ').');
+      const cj = await cr.json().catch(() => ({}));
+      if (!cj.url) throw new Error('URL hasil upload tidak ditemukan.');
+      return res.status(200).json({ status: true, url: cj.url, scale });
+    } catch (e) {
+      const timeout = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+      return fail(timeout ? 504 : 502, timeout ? 'iLoveIMG terlalu lama merespons. Coba lagi.' : (e.message || 'Upscale gagal.'));
+    }
+  }
+  return handler;
+})();
+
 // ───────────── ROUTER ─────────────
 // Tambah endpoint baru di sini: nama: handler(req, res)
 const ROUTES = {
@@ -1126,6 +1211,7 @@ const ROUTES = {
   'ytm-lyrics': r_ytm_lyrics,
   'ytm-search': r_ytm_search,
   'dl': r_dl,
+  'iloveimg': r_iloveimg,
 };
 
 // Body dibaca manual (bodyParser dimatikan) supaya upload biner (removebg / to-url) tetap utuh.

@@ -1775,13 +1775,13 @@
           <button onclick="toggleFeature('grp-canvas')" class="w-full flex items-center justify-between p-5 text-left">
             <div class="flex items-center gap-4">
               <div class="wanz-icon-box ti ti-img"></div>
-              <div><h4 class="font-bold text-base text-white">Canvas</h4><p class="text-[11px] text-zinc-400 font-semibold mt-0.5">Text to Image, Meme, Quotes Anime</p></div>
+              <div><h4 class="font-bold text-base text-white">Canvas</h4><p class="text-[11px] text-zinc-400 font-semibold mt-0.5">Text to Image, Meme, Quotes Anime, Peak, Quoted Char, Timothy</p></div>
             </div>
             <svg class="feature-chevron text-zinc-400" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="feature-content">
             <div class="border-t border-white/10 pt-5">
-            ${swBar('canvas', [['txtimg', 'Text to image'], ['meme', 'Meme thumbnail'], ['qanime', 'Quotes anime']])}
+            ${swBar('canvas', [['txtimg', 'Text to image'], ['meme', 'Meme thumbnail'], ['qanime', 'Quotes anime'], ['peak', 'Peak thumbnail'], ['qchar', 'Quoted char'], ['timothy', 'Timothy Ronald']])}
             <div class="sw-panel space-y-3${swHid('canvas','txtimg')}" data-k="txtimg">
               <p class="text-[11px] text-zinc-400 font-semibold">Buat Gambar dari Teks</p>
               <textarea id="txtimg-text" rows="3" placeholder="Tulis teks di sini... (pisah baris dengan | untuk baris manual)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white resize-none"></textarea>
@@ -1801,6 +1801,42 @@
               <input type="text" id="qanime-user" maxlength="40" placeholder="Nama (opsional)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <button onclick="generateQuotesAnime()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Quote</button>
               <div id="qanime-result" class="hidden mt-3"></div>
+            </div>
+            <div class="sw-panel space-y-3${swHid('canvas','peak')}" data-k="peak">
+              <p class="text-[11px] text-zinc-400 font-semibold">Thumbnail YouTube &quot;Seberapa Peak...&quot; (Kok Bisa?)</p>
+              <input type="text" id="pk-text" maxlength="90" placeholder="Teks (cth: Seberapa Peak Minecraft Jaman Dulu?)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
+              <input type="text" id="pk-ch" maxlength="40" placeholder="Nama channel (default: Kok Bisa?)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="pk-views" maxlength="20" placeholder="Views (343 rb)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
+                <input type="text" id="pk-time" maxlength="20" placeholder="Waktu (4 bln lalu)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
+              </div>
+              <button onclick="peakRun()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Peak Thumbnail</button>
+              <div id="pk-result" class="hidden mt-3"></div>
+            </div>
+            <div class="sw-panel space-y-3${swHid('canvas','qchar')}" data-k="qchar">
+              <p class="text-[11px] text-zinc-400 font-semibold">Quote bergaya karakter anime + nama</p>
+              <textarea id="qc-text" rows="3" maxlength="300" placeholder="Tulis quote... (cth: Aku lelah tapi harus tetap jalan.)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white resize-none"></textarea>
+              <input type="text" id="qc-name" maxlength="40" placeholder="Nama (default: Irfan)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
+              <select id="qc-char" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm text-white">
+                <option value="auto" style="color:#000">Karakter otomatis</option>
+                <option value="random" style="color:#000">Karakter acak</option>
+                <option value="1" style="color:#000">Karakter 1</option>
+                <option value="2" style="color:#000">Karakter 2</option>
+                <option value="3" style="color:#000">Karakter 3</option>
+                <option value="4" style="color:#000">Karakter 4</option>
+                <option value="5" style="color:#000">Karakter 5</option>
+              </select>
+              <input type="file" id="qc-file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-white/10 file:text-white file:text-xs file:font-bold cursor-pointer">
+              <p class="text-[10px] text-zinc-400">Opsional: upload foto karakter sendiri (menggantikan pilihan di atas).</p>
+              <button onclick="quotedCharRun()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Quoted Char</button>
+              <div id="qc-result" class="hidden mt-3"></div>
+            </div>
+            <div class="sw-panel space-y-3${swHid('canvas','timothy')}" data-k="timothy">
+              <p class="text-[11px] text-zinc-400 font-semibold">Timothy Ronald &quot;Lu Gak Capek...&quot;</p>
+              <input type="text" id="tm-text" maxlength="85" placeholder="Lanjutan teks (cth: Nonton series isi ceritanya salah paham?)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
+              <input type="text" id="tm-title" maxlength="90" placeholder="Judul video YouTube (opsional)" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
+              <button onclick="timothyRun()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Buat Gambar</button>
+              <div id="tm-result" class="hidden mt-3"></div>
             </div>
             </div>
           </div>
@@ -1857,6 +1893,28 @@
               <button onclick="removeBg2Run()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Hapus Background</button>
               <div id="rmbg2-result" class="hidden mt-3"></div>
             </div>
+            </div>
+          </div>
+        </div>
+        <div id="grp-iloveimg" class="wanz-card overflow-hidden feature-item">
+          <button onclick="toggleFeature('grp-iloveimg')" class="w-full flex items-center justify-between p-5 text-left">
+            <div class="flex items-center gap-4">
+              <div class="wanz-icon-box">🔍</div>
+              <div><h4 class="font-bold text-base text-white">iLoveIMG</h4><p class="text-[11px] text-zinc-400 font-semibold mt-0.5">AI Upscale gambar 2x &amp; 4x</p></div>
+            </div>
+            <svg class="feature-chevron text-zinc-400" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="feature-content">
+            <div class="border-t border-white/10 pt-5 space-y-3">
+              <p class="text-[11px] text-zinc-400 font-semibold">Perbesar resolusi gambar dengan AI Upscaler iLoveIMG</p>
+              <input type="file" id="ilimg-file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-white/10 file:text-white file:text-xs file:font-bold cursor-pointer">
+              <select id="ilimg-scale" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm text-white">
+                <option value="2" style="color:#000">Upscale 2x</option>
+                <option value="4" style="color:#000">Upscale 4x</option>
+              </select>
+              <p class="text-[10px] text-zinc-400">Gambar lebih dari 4 MB otomatis dikompres dulu. Proses bisa 10-60 detik.</p>
+              <button onclick="iloveimgRun()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Upscale Gambar</button>
+              <div id="ilimg-result" class="hidden mt-3"></div>
             </div>
           </div>
         </div>
@@ -3211,6 +3269,515 @@
     finally { toolBtn(sel, false, 'Buat Quote'); }
   }
 
+
+  // ═══════════════════════════════════════════════════════════
+  // CANVAS BARU: Peak Thumbnail / Quoted Char / Timothy Ronald
+  // (dirender 100% di browser, port dari plugin bot WhatsApp)
+  // ═══════════════════════════════════════════════════════════
+  const _cvCache = { img: {}, font: {} };
+  function _cvLoadImg(src, cors) {
+    return new Promise((ok, no) => {
+      const im = new Image();
+      if (cors) im.crossOrigin = 'anonymous';
+      im.onload = () => ok(im);
+      im.onerror = () => no(new Error('Gagal memuat gambar.'));
+      im.src = src;
+    });
+  }
+  async function _cvBg(url) {
+    if (_cvCache.img[url]) return _cvCache.img[url];
+    try { return (_cvCache.img[url] = await _cvLoadImg(url, true)); }
+    catch (e) { throw new Error('Gagal memuat template gambar. Cek koneksi lalu coba lagi.'); }
+  }
+  async function _cvFont(name, url, desc, ms) {
+    if (_cvCache.font[name]) return true;
+    try {
+      const ff = new FontFace(name, 'url(' + url + ')', desc || {});
+      const loaded = await Promise.race([ff.load(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms || 5000))]);
+      document.fonts.add(loaded);
+      _cvCache.font[name] = true;
+      return true;
+    } catch (e) { return false; }
+  }
+  function _cvShow(id, canvas, fname, mime, q) {
+    return new Promise((ok, no) => {
+      canvas.toBlob(b => {
+        if (!b) return no(new Error('Gagal membuat gambar.'));
+        const key = '_cvUrl_' + id;
+        if (window[key]) URL.revokeObjectURL(window[key]);
+        const url = window[key] = URL.createObjectURL(b);
+        toolBox(id, `<div class="bg-white/5 rounded-xl p-4 border border-white/10 text-center"><img src="${url}" class="w-full rounded-lg mb-3" alt="Hasil"><a href="${url}" download="${fname}" class="inline-block bg-white text-black font-bold rounded-lg px-6 py-2 text-xs">Download Gambar</a></div>`);
+        ok();
+      }, mime, q);
+    });
+  }
+  function _cvWrap(ctx, text, maxWidth, scaleX, maxLines, ellipsis) {
+    scaleX = scaleX || 1;
+    const measure = (s) => ctx.measureText(s).width * scaleX;
+    const lines = [];
+    for (const para of String(text).split('\n')) {
+      let cur = '';
+      for (const word of para.split(/\s+/).filter(Boolean)) {
+        const test = cur ? cur + ' ' + word : word;
+        if (measure(test) <= maxWidth) cur = test;
+        else { if (cur) lines.push(cur); cur = word; }
+      }
+      if (cur) lines.push(cur);
+    }
+    if (maxLines && lines.length > maxLines) {
+      const cut = lines.slice(0, maxLines);
+      if (ellipsis) cut[maxLines - 1] = _cvTrunc(ctx, cut[maxLines - 1], maxWidth, scaleX);
+      return cut;
+    }
+    return lines;
+  }
+  function _cvTrunc(ctx, text, maxWidth, scaleX) {
+    scaleX = scaleX || 1;
+    const measure = (s) => ctx.measureText(s).width * scaleX;
+    if (measure(text) <= maxWidth) return text;
+    let str = text;
+    while (str.length > 0 && measure(str + '...') > maxWidth) str = str.slice(0, -1);
+    return str.trim() + '...';
+  }
+  function _cvRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function _cvSparkle(ctx, cx, cy, r, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+    ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  // blur: pakai ctx.filter kalau ada, kalau tidak (Safari lama) pakai trik perkecil lalu perbesar
+  function _cvBlurDraw(ctx, src, x, y, w, h, px) {
+    if ('filter' in ctx) {
+      ctx.filter = 'blur(' + px + 'px)';
+      ctx.drawImage(src, x, y, w, h);
+      ctx.filter = 'none';
+      return;
+    }
+    const sm = document.createElement('canvas');
+    sm.width = Math.max(1, Math.round(src.width / 12));
+    sm.height = Math.max(1, Math.round(src.height / 12));
+    sm.getContext('2d').drawImage(src, 0, 0, sm.width, sm.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(sm, x, y, w, h);
+  }
+
+  // ── Peak Thumbnail ("Kok Bisa?") ──
+  const _PK_BG = 'https://raw.githubusercontent.com/hamm-r/uploader/main/1796738725984-515.jpg';
+  const _PK_FONT = '"Arial Black", "Liberation Sans", "DejaVu Sans", sans-serif';
+  const _PK_UI = '"Roboto", "Liberation Sans", "DejaVu Sans", Arial, sans-serif';
+  function _pkTitleCase(t) {
+    return t.trim().replace(/\s+/g, ' ').split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+  }
+  function _pkFit(ctx, text, maxWidth) {
+    const words = text.split(' ');
+    for (let size = 82; size >= 54; size -= 2) {
+      ctx.font = `900 ${size}px ${_PK_FONT}`;
+      if (words.length >= 2) {
+        let best = -1, minDiff = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          const w1 = ctx.measureText(words.slice(0, i).join(' ')).width;
+          const w2 = ctx.measureText(words.slice(i).join(' ')).width;
+          if (w1 <= maxWidth && w2 <= maxWidth) {
+            const d = Math.abs(w1 - w2);
+            if (d < minDiff) { minDiff = d; best = i; }
+          }
+        }
+        if (best !== -1) return { lines: [words.slice(0, best).join(' '), words.slice(best).join(' ')], fontSize: size };
+      } else if (ctx.measureText(text).width <= maxWidth) {
+        return { lines: [text], fontSize: size };
+      }
+    }
+    ctx.font = `900 54px ${_PK_FONT}`;
+    return { lines: _cvWrap(ctx, text, maxWidth, 1, 3, false), fontSize: 54 };
+  }
+  async function _pkRender({ mainText, channelName, viewsCount, uploadTime }) {
+    const W = 1080, H = 1920;
+    const bgImg = await _cvBg(_PK_BG);
+    const thumbY = 452, thumbH = 585;
+
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = W; thumbCanvas.height = thumbH;
+    const tCtx = thumbCanvas.getContext('2d');
+    const srcY = Math.round(bgImg.height * (thumbY / H));
+    const srcH = Math.round(bgImg.height * (thumbH / H));
+    tCtx.drawImage(bgImg, 0, srcY, bgImg.width, srcH, 0, 0, W, thumbH);
+
+    const { lines, fontSize } = _pkFit(tCtx, mainText, 920);
+    tCtx.save();
+    tCtx.font = `900 ${fontSize}px ${_PK_FONT}`;
+    tCtx.textAlign = 'center'; tCtx.textBaseline = 'middle';
+    tCtx.lineJoin = 'round'; tCtx.miterLimit = 2;
+    const lineHeight = Math.round(fontSize * 1.04);
+    const totalTextH = lines.length * lineHeight;
+    const centerY = lines.length === 1 ? 105 : 114;
+    const startY = centerY - totalTextH / 2 + lineHeight / 2;
+    const strokeW = Math.max(10, Math.round(fontSize * 0.175));
+    lines.forEach((line, i) => {
+      const y = startY + i * lineHeight;
+      tCtx.save();
+      tCtx.shadowColor = 'rgba(0,0,0,0.9)'; tCtx.shadowBlur = 14; tCtx.shadowOffsetX = 0; tCtx.shadowOffsetY = 5;
+      tCtx.lineWidth = strokeW; tCtx.strokeStyle = '#000000';
+      tCtx.strokeText(line, W / 2, y);
+      tCtx.restore();
+      tCtx.lineWidth = strokeW; tCtx.strokeStyle = '#000000';
+      tCtx.strokeText(line, W / 2, y);
+      tCtx.fillStyle = '#FFFFFF';
+      tCtx.fillText(line, W / 2, y);
+    });
+    tCtx.restore();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bgImg, 0, 0, W, H);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, thumbY); ctx.clip();
+    _cvBlurDraw(ctx, thumbCanvas, -340, -15, W * 1.62, thumbH * 1.62, 24);
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(0, 0, W, thumbY);
+    ctx.restore();
+
+    ctx.drawImage(thumbCanvas, 0, thumbY);
+
+    const cardY = thumbY + thumbH, cardH = 428;
+    ctx.fillStyle = '#0c0c0c';
+    ctx.fillRect(0, cardY, W, cardH);
+
+    const avX = 82, avY = cardY + 76, avR = 44;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(avX, avY, avR, 0, Math.PI * 2);
+    ctx.fillStyle = '#d6221c'; ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 21px ${_PK_UI}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('kok-', avX - 24, avY - 10);
+    ctx.fillText('bisa?', avX - 24, avY + 12);
+    ctx.restore();
+
+    const titleX = 154, titleMaxW = 815;
+    ctx.font = `500 38px ${_PK_UI}`;
+    ctx.fillStyle = '#F1F1F1';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const ytLines = _cvWrap(ctx, mainText, titleMaxW, 1, 2, true);
+    const titleLineH = 47;
+    ytLines.forEach((line, i) => ctx.fillText(line, titleX, cardY + 32 + i * titleLineH));
+
+    ctx.fillStyle = '#E0E0E0';
+    for (let d = 0; d < 3; d++) { ctx.beginPath(); ctx.arc(1018, cardY + 46 + d * 12, 3.2, 0, Math.PI * 2); ctx.fill(); }
+
+    const metaY = cardY + 32 + ytLines.length * titleLineH + 14;
+    ctx.font = `400 27px ${_PK_UI}`;
+    ctx.fillStyle = '#AAAAAA';
+    const chText = channelName + '  ';
+    ctx.fillText(chText, titleX, metaY);
+    const chW = ctx.measureText(chText).width;
+    const playX = titleX + chW + 2, playY = metaY + 6;
+    ctx.save();
+    ctx.strokeStyle = '#AAAAAA'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(playX, playY); ctx.lineTo(playX + 16, playY + 9); ctx.lineTo(playX, playY + 18); ctx.closePath(); ctx.stroke();
+    ctx.restore();
+    ctx.fillText(viewsCount + '  ' + uploadTime, playX + 24, metaY);
+
+    const pillX = 38, pillY = metaY + 52, pillW = W - 76, pillH = 92;
+    _cvRoundRect(ctx, pillX, pillY, pillW, pillH, 22);
+    ctx.fillStyle = '#1e1e1e'; ctx.fill();
+    _cvSparkle(ctx, pillX + 42, pillY + pillH / 2, 14, '#E8EAED');
+
+    const labelX = pillX + 74, textY = pillY + pillH / 2 - 14;
+    ctx.font = `700 27px ${_PK_UI}`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('Ringkasan', labelX, textY);
+    const labelW = ctx.measureText('Ringkasan  ').width;
+    ctx.font = `400 27px ${_PK_UI}`;
+    ctx.fillStyle = '#CCCCCC';
+    const summary = _cvTrunc(ctx, channelName + ' mengeksplorasi ' + mainText.toLowerCase(), pillW - labelW - 145, 1);
+    ctx.fillText(summary, labelX + labelW, textY);
+
+    ctx.save();
+    ctx.strokeStyle = '#E0E0E0'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const cx = pillX + pillW - 46, cy = pillY + pillH / 2 - 5;
+    ctx.beginPath(); ctx.moveTo(cx - 11, cy); ctx.lineTo(cx, cy + 11); ctx.lineTo(cx + 11, cy); ctx.stroke();
+    ctx.restore();
+    return canvas;
+  }
+  async function peakRun() {
+    const raw = document.getElementById('pk-text')?.value.trim();
+    if (!raw) return alert('Masukkan teks dulu!');
+    if (raw.length > 90) return alert('Teks terlalu panjang! Maksimal 90 karakter.');
+    const channelName = document.getElementById('pk-ch')?.value.trim() || 'Kok Bisa?';
+    const viewsCount = document.getElementById('pk-views')?.value.trim() || '343 rb';
+    const uploadTime = document.getElementById('pk-time')?.value.trim() || '4 bln lalu';
+    const sel = 'button[onclick="peakRun()"]';
+    toolBtn(sel, true, '⏳ Membuat...');
+    toolBox('pk-result', skeletonMedia());
+    try {
+      const canvas = await _pkRender({ mainText: _pkTitleCase(raw), channelName, viewsCount, uploadTime });
+      await _cvShow('pk-result', canvas, 'peak-thumbnail.png', 'image/png');
+    } catch (e) { toolErr('pk-result', e.message); }
+    finally { toolBtn(sel, false, 'Buat Peak Thumbnail'); }
+  }
+
+  // ── Quoted Char ──
+  const _QC_CHARS = [
+    'https://www.upload.ee/image/20017745/gcvqstbl.jpg',
+    'https://www.upload.ee/image/20017755/pwccvlgo.jpg',
+    'https://www.upload.ee/image/20017758/vjdylphq.jpg',
+    'https://www.upload.ee/image/20017760/xddhtawm.jpg',
+    'https://www.upload.ee/image/20017762/txvcnhqi.jpg'
+  ];
+  let _qcAuto = 0;
+  async function _qcRender({ quote, author, img, family }) {
+    const W = 1000, H = 1000;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+    const scale = H / img.height;
+    const iw = img.width * scale;
+    let x = 735 - iw / 2;
+    if (x + iw < W) x = W - iw;
+    if (x < 420) x = 420;
+    ctx.drawImage(img, x, 0, iw, H);
+
+    const g1 = ctx.createLinearGradient(x, 0, x + 115, 0);
+    g1.addColorStop(0, 'rgba(255,255,255,1)'); g1.addColorStop(0.45, 'rgba(255,255,255,0.35)'); g1.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g1; ctx.fillRect(x - 2, 0, 120, H);
+    const g2 = ctx.createLinearGradient(435, 0, 515, 0);
+    g2.addColorStop(0, 'rgba(255,255,255,1)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, 515, H);
+
+    const left = 92, boxW = 415;
+    const clean = quote.replace(/^["“”']+/, '').replace(/["“”']+$/, '').trim();
+    const full = '“' + clean + '”';
+    let size = 52, lh = 68, lines = [];
+    while (size >= 28) {
+      ctx.font = `italic 500 ${size}px "${family}", sans-serif`;
+      lines = _cvWrap(ctx, full, boxW, 1, 0, false);
+      lh = Math.round(1.32 * size);
+      if (lines.length * lh <= 560) break;
+      size -= 3;
+    }
+    const gap = 62, authorSize = Math.max(24, Math.round(0.54 * size));
+    const total = lines.length * lh + gap + authorSize;
+    const top = Math.round((H - total) / 2) + 0.8 * size;
+    ctx.fillStyle = '#0f0f0f'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `italic 500 ${size}px "${family}", sans-serif`;
+    lines.forEach((l, i) => ctx.fillText(l, left, top + i * lh));
+    const name = author.replace(/^[-—–\s]+/, '').trim();
+    const ay = top + (lines.length - 1) * lh + gap + 25;
+    ctx.font = `italic 500 ${authorSize}px "${family}", sans-serif`;
+    ctx.fillStyle = '#141414';
+    ctx.fillText('— ' + name, left, ay);
+    return canvas;
+  }
+  async function quotedCharRun() {
+    const quote = document.getElementById('qc-text')?.value.trim();
+    const author = document.getElementById('qc-name')?.value.trim() || 'Irfan';
+    if (!quote) return alert('Masukkan teks quote dulu!');
+    const file = document.getElementById('qc-file')?.files?.[0];
+    const pick = document.getElementById('qc-char')?.value || 'auto';
+    const sel = 'button[onclick="quotedCharRun()"]';
+    toolBtn(sel, true, '⏳ Membuat...');
+    toolBox('qc-result', skeletonMedia());
+    let objUrl = null;
+    try {
+      const fontOk = await _cvFont('QuoteSans', 'https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/PlusJakartaSans-Italic%5Bwght%5D.ttf', { style: 'italic', weight: '200 800' }, 8000);
+      const family = fontOk ? 'QuoteSans' : 'sans-serif';
+      let img;
+      if (file) {
+        if (!/^image\//.test(file.type)) throw new Error('File harus berupa gambar.');
+        objUrl = URL.createObjectURL(file);
+        img = await _cvLoadImg(objUrl, false);
+      } else {
+        let idx;
+        if (/^\d$/.test(pick)) idx = Math.max(0, Math.min(_QC_CHARS.length - 1, parseInt(pick, 10) - 1));
+        else if (pick === 'random') idx = Math.floor(Math.random() * _QC_CHARS.length);
+        else { idx = _qcAuto % _QC_CHARS.length; _qcAuto++; }
+        try { img = await _cvLoadImg(_QC_CHARS[idx], true); }
+        catch (e) { throw new Error('Karakter bawaan gagal dimuat (server gambar memblokir). Upload foto karakter sendiri.'); }
+      }
+      const canvas = await _qcRender({ quote, author, img, family });
+      await _cvShow('qc-result', canvas, 'quoted-char.jpg', 'image/jpeg', 0.95);
+    } catch (e) { toolErr('qc-result', e.message); }
+    finally { if (objUrl) URL.revokeObjectURL(objUrl); toolBtn(sel, false, 'Buat Quoted Char'); }
+  }
+
+  // ── Timothy Ronald "Lu Gak Capek" ──
+  const _TM_BG = 'https://raw.githubusercontent.com/hamm-r/uploader/main/1796793109987-538.jpg';
+  const _TM_FONT_URL = 'https://raw.githubusercontent.com/google/fonts/main/ofl/barlowsemicondensed/BarlowSemiCondensed-Bold.ttf';
+  function _tmBalanced(ctx, text, maxWidth, scaleX, maxLines) {
+    const words = text.split(/\s+/).filter(Boolean);
+    if (words.length <= 1) return words;
+    const measure = (s) => ctx.measureText(s).width * scaleX;
+    if (words.length >= 2 && words.length <= 4) {
+      let best = null, minDiff = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(' '), l2 = words.slice(i).join(' ');
+        const w1 = measure(l1), w2 = measure(l2);
+        if (w1 <= maxWidth && w2 <= maxWidth) {
+          const d = Math.abs(w1 - w2);
+          if (d < minDiff) { minDiff = d; best = [l1, l2]; }
+        }
+      }
+      if (best) return best;
+    }
+    if (words.length >= 3 && maxLines >= 3) {
+      let best = null, minSpread = Infinity;
+      for (let i = 1; i < words.length - 1; i++) {
+        for (let j = i + 1; j < words.length; j++) {
+          const l1 = words.slice(0, i).join(' '), l2 = words.slice(i, j).join(' '), l3 = words.slice(j).join(' ');
+          const w1 = measure(l1), w2 = measure(l2), w3 = measure(l3);
+          if (w1 <= maxWidth && w2 <= maxWidth && w3 <= maxWidth) {
+            const sp = Math.max(w1, w2, w3) - Math.min(w1, w2, w3);
+            if (sp < minSpread) { minSpread = sp; best = [l1, l2, l3]; }
+          }
+        }
+      }
+      if (best) return best;
+    }
+    return _cvWrap(ctx, text, maxWidth, scaleX, maxLines, false);
+  }
+  function _tmFit(ctx, text, maxWidth, maxHeight, scaleX, family) {
+    for (let size = 76; size >= 48; size -= 2) {
+      ctx.font = `700 ${size}px ${family}`;
+      const lines = _tmBalanced(ctx, text, maxWidth, scaleX, 3);
+      const lh = Math.round(size * 0.98);
+      const fits = lines.every(l => ctx.measureText(l).width * scaleX <= maxWidth);
+      if (fits && lines.length <= 3 && lines.length * lh <= maxHeight) return { lines, fontSize: size };
+    }
+    ctx.font = `700 48px ${family}`;
+    return { lines: _cvWrap(ctx, text, maxWidth, scaleX, 3, true), fontSize: 48 };
+  }
+  async function _tmRender({ subText, customTitle }) {
+    const hasFont = await _cvFont('TimothyCondensed', _TM_FONT_URL, { weight: '700' }, 4000);
+    const bgImg = await _cvBg(_TM_BG);
+    const W = 1080, H = Math.round(W * (bgImg.height / bgImg.width));
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bgImg, 0, 0, W, H);
+
+    const textX = Math.round(W * 0.101), startY = Math.round(H * 0.324);
+    const maxTextW = Math.round(W * 0.462), maxAreaH = Math.round(H * 0.138);
+    const scaleX = hasFont ? 0.96 : 0.85;
+    const family = hasFont ? '"TimothyCondensed", "Liberation Sans", sans-serif' : '"Liberation Sans", "DejaVu Sans", Arial, sans-serif';
+
+    const { lines, fontSize } = _tmFit(ctx, subText, maxTextW, maxAreaH, scaleX, family);
+    const lineHeight = Math.round(fontSize * 0.98);
+    ctx.save();
+    ctx.font = `700 ${fontSize}px ${family}`;
+    ctx.fillStyle = '#F7F7F7'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    lines.forEach((line, i) => {
+      ctx.save();
+      ctx.translate(textX, startY + i * lineHeight);
+      ctx.scale(scaleX, 1);
+      ctx.fillText(line, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    if (customTitle) {
+      ctx.fillStyle = '#070707';
+      ctx.fillRect(Math.round(W * 0.145), Math.round(H * 0.506), Math.round(W * 0.760), Math.round(H * 0.145));
+      const titleX = Math.round(W * 0.152), titleY = Math.round(H * 0.514), titleMaxW = Math.round(W * 0.745);
+      const ytSize = Math.round(W * 0.039);
+      ctx.save();
+      ctx.font = `600 ${ytSize}px "Roboto", "Liberation Sans", "DejaVu Sans", Arial, sans-serif`;
+      ctx.fillStyle = '#F1F1F1'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      const tl = _cvWrap(ctx, customTitle, titleMaxW, 1, 2, true);
+      const ytLH = Math.round(ytSize * 1.24);
+      tl.forEach((l, i) => ctx.fillText(l, titleX, titleY + i * ytLH));
+      const metaSize = Math.round(W * 0.030);
+      const metaY = titleY + tl.length * ytLH + Math.round(H * 0.008);
+      ctx.font = `400 ${metaSize}px "Roboto", "Liberation Sans", "DejaVu Sans", Arial, sans-serif`;
+      ctx.fillStyle = '#AAAAAA';
+      ctx.fillText('Timothy Ronald · 718 rb x ditonton · 2 tahun yang', titleX, metaY);
+      ctx.fillText('lalu', titleX, metaY + Math.round(metaSize * 1.25));
+      ctx.restore();
+    }
+    return canvas;
+  }
+  async function timothyRun() {
+    const raw = document.getElementById('tm-text')?.value.trim() || '';
+    const customTitle = document.getElementById('tm-title')?.value.trim() || '';
+    const subText = raw.replace(/^lu\s+ga?k\s+cape?k\s*/i, '').trim().toUpperCase();
+    if (!subText) return alert('Masukkan teks lanjutan setelah "Lu Gak Capek"!');
+    if (subText.length > 85) return alert('Teks terlalu panjang! Maksimal 85 karakter.');
+    const sel = 'button[onclick="timothyRun()"]';
+    toolBtn(sel, true, '⏳ Membuat...');
+    toolBox('tm-result', skeletonMedia());
+    try {
+      const canvas = await _tmRender({ subText, customTitle });
+      await _cvShow('tm-result', canvas, 'timothy-ronald.png', 'image/png');
+    } catch (e) { toolErr('tm-result', e.message); }
+    finally { toolBtn(sel, false, 'Buat Gambar'); }
+  }
+
+  // ── iLoveIMG Upscale (/api/iloveimg) ──
+  async function _ilimgPrepare(file) {
+    const LIM = 4 * 1024 * 1024;
+    if (file.size <= LIM) return { blob: file, name: file.name };
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await _cvLoadImg(url, false);
+      let k = Math.sqrt(LIM / file.size) * 0.9;
+      for (let i = 0; i < 5; i++) {
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * k));
+        c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+        if (b && b.size <= LIM) return { blob: b, name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
+        k *= 0.8;
+      }
+      throw new Error('Gambar terlalu besar untuk diproses.');
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function iloveimgRun() {
+    const f = document.getElementById('ilimg-file')?.files?.[0];
+    if (!f) return alert('Pilih gambar dulu!');
+    if (!/^image\//.test(f.type)) return alert('File harus berupa gambar.');
+    const scale = document.getElementById('ilimg-scale')?.value === '4' ? 4 : 2;
+    const sel = 'button[onclick="iloveimgRun()"]';
+    toolBtn(sel, true, '⏳ Mengupload...');
+    toolBox('ilimg-result', skeletonMedia());
+    try {
+      const { blob, name } = await _ilimgPrepare(f);
+      toolBtn(sel, true, '⏳ Memproses upscale...');
+      const res = await toolApi('/api/iloveimg?scale=' + scale, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-filename': encodeURIComponent(name), 'x-mime': blob.type || '' }, body: blob }, 120000);
+      if (!res.ok) throw new Error(await toolReadError(res));
+      const j = await res.json();
+      if (!j.status || !j.url) throw new Error(j.message || 'Upscale gagal');
+      const u = iyEsc(j.url);
+      toolBox('ilimg-result', `<div class="bg-white/5 rounded-xl p-4 border border-white/10 text-center">
+        <p class="font-semibold text-sm status-success mb-3">✓ Upscale ${scale}x berhasil</p>
+        <img src="${u}" referrerpolicy="no-referrer" class="w-full rounded-lg mb-3" alt="Hasil upscale">
+        <div class="grid grid-cols-2 gap-2">
+          <a href="${iyEsc(dlLink(j.url, 'upscale-' + scale + 'x.jpg'))}" class="bg-white text-black font-bold rounded-lg py-2 text-[11px]">Download</a>
+          <button onclick="copyToClipboard('${u}', this)" class="bg-white/10 text-white font-bold rounded-lg py-2 text-[11px] border border-white/20">Copy Link</button>
+        </div></div>`);
+    } catch (e) { toolErr('ilimg-result', e.message); }
+    finally { toolBtn(sel, false, 'Upscale Gambar'); }
+  }
 
   // ── Bypass Link (/api/skiplink) ──
   async function bypassLinkRun() {

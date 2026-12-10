@@ -1128,16 +1128,25 @@ const r_iloveimg = (() => {
   };
 
   async function getToken() {
-    const r = await fetch(BASE + '/upscale-image', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
-    if (!r.ok) throw new Error('iLoveIMG tidak merespons (HTTP ' + r.status + ').');
+    const r = await fetch(BASE + '/upscale-image', { headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error('iLoveIMG menolak koneksi dari server (HTTP ' + r.status + ').');
     const html = await r.text();
-    const m = html.match(/iloveimgConfig\s*=\s*(\{[\s\S]*?\});/);
-    if (!m) throw new Error('Konfigurasi iLoveIMG tidak ditemukan.');
-    let cfg;
-    try { cfg = JSON.parse(m[1]); } catch (e) { throw new Error('Format konfigurasi iLoveIMG tidak valid.'); }
-    const c = html.match(/<meta[^>]+name=["']csrf-token["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*name=["']csrf-token["']/i);
-    if (!cfg || !cfg.token || !c) throw new Error('Token atau CSRF iLoveIMG tidak ditemukan.');
-    return { token: cfg.token, csrf: c[1] };
+    let token = null;
+    const m = html.match(/(?:iloveimg|ilovepdf)Config\s*=\s*(\{[\s\S]*?\})\s*;/i);
+    if (m) { try { token = JSON.parse(m[1]).token; } catch (e) {} }
+    if (!token) { const t = html.match(/["']token["']\s*:\s*["'](eyJ[\w-]+\.[\w-]+\.[\w-]+)["']/); if (t) token = t[1]; }
+    let csrf = (html.match(/<meta[^>]+name=["']csrf-token["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*name=["']csrf-token["']/i) || [])[1];
+    if (!csrf) {
+      const sc = typeof r.headers.getSetCookie === 'function' ? r.headers.getSetCookie() : [String(r.headers.get('set-cookie') || '')];
+      const cm = sc.join(';').match(/_csrf=([^;,\s]+)/);
+      if (cm) csrf = cm[1];
+    }
+    if (!token) {
+      const blocked = /cloudflare|just a moment|captcha|challenge/i.test(html);
+      throw new Error(blocked ? 'iLoveIMG memblokir server (anti-bot). Coba lagi nanti.' : 'Konfigurasi iLoveIMG tidak ditemukan (halaman berubah).');
+    }
+    if (!csrf) throw new Error('CSRF iLoveIMG tidak ditemukan.');
+    return { token, csrf };
   }
 
   async function handler(req, res) {

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script src="js/lite-detect.js"></script>
+<title>Iyan Console</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="image" href="https://cdn.phototourl.com/anon/2026-12-06-f9208a2a-2b90-40da-b42b-fb16b7cb92a8.jpg">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<!-- SUPABASE SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="flex flex-col">
+
+  <!-- Audio Element -->
+  <audio id="bg-music" preload="auto" playsinline></audio>
+  <div id="yt-host" style="position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:0.01;pointer-events:none;z-index:-1;overflow:hidden"><div id="yt-frame"></div></div>
+
+  <!-- ═══════════ LOGIN ═══════════ -->
+  <div id="login-screen" class="hidden fixed inset-0 z-[500] w-[100vw] h-[100dvh] fade-in overflow-hidden flex flex-col justify-center p-8 bg-black/90">
+    <div class="relative z-10 w-full max-w-md mx-auto">
+      <button onclick="closeLogin()" class="absolute top-0 right-0 text-zinc-400 hover:text-white text-3xl z-20">&times;</button>
+      <h1 class="text-4xl font-extrabold mb-2 tracking-tight text-white drop-shadow-md">Selamat <br><span class="opacity-70">Datang.</span></h1>
+      <p class="text-zinc-300 text-sm mb-10 font-medium drop-shadow-sm">Login untuk akses penuh fitur website.</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2 block drop-shadow">Email</label>
+          <input type="email" id="login-email" class="w-full modern-input bg-input rounded-2xl px-5 py-4 text-sm" placeholder="nama@email.com" required>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2 block drop-shadow">Password</label>
+          <input type="password" id="login-password" class="w-full modern-input bg-input rounded-2xl px-5 py-4 text-sm" placeholder="••••••••" required>
+        </div>
+        <button type="submit" id="login-submit-btn" class="w-full btn-primary font-bold rounded-2xl px-4 py-4 text-sm mt-4">Masuk</button>
+      </form>
+      <div class="mt-8 pt-6 border-t border-white/20 flex items-center justify-between">
+        <button onclick="showRegister()" class="text-sm font-bold text-white drop-shadow">Daftar</button>
+        <button onclick="continueAsUser()" class="text-sm font-bold text-white drop-shadow">Masuk sebagai User &rarr;</button>
+      </div>
+      <p id="login-error" class="bg-black/50 border border-white/20 rounded-xl p-3 text-xs mt-4 hidden text-center font-medium text-white">Username atau password salah.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ REGISTER ═══════════ -->
+  <div id="register-screen" class="hidden fixed inset-0 z-[500] w-[100vw] h-[100dvh] fade-in overflow-hidden flex flex-col justify-center p-8 bg-black/90">
+    <div class="relative z-10 w-full max-w-md mx-auto">
+      <button onclick="hideRegister()" class="absolute top-0 right-0 text-zinc-400 hover:text-white text-3xl z-20">&times;</button>
+      <h1 class="text-3xl font-extrabold mb-2 tracking-tight text-white drop-shadow-md">Buat Akun.</h1>
+      <p class="text-zinc-300 text-sm mb-10 font-medium drop-shadow-sm">Daftar untuk mengakses fitur premium.</p>
+      
+      <form id="register-form" class="space-y-4">
+        <!-- LANGKAH 1: Data Diri -->
+        <div id="reg-step-1" class="space-y-4">
+          <div>
+            <label class="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2 block drop-shadow">Nama Kamu</label>
+            <input type="text" id="reg-name" class="w-full modern-input bg-input rounded-2xl px-5 py-4 text-sm" placeholder="Contoh: Budi" required>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2 block drop-shadow">Email</label>
+            <input type="email" id="reg-email" class="w-full modern-input bg-input rounded-2xl px-5 py-4 text-sm" placeholder="nama@email.com" required>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2 block drop-shadow">Password</label>
+            <input type="password" id="reg-password" class="w-full modern-input bg-input rounded-2xl px-5 py-4 text-sm" placeholder="Minimal 6 karakter" required minlength="6">
+          </div>
+        </div>
+
+        <!-- LANGKAH 2: Verifikasi OTP -->
+        <div id="reg-step-2" class="space-y-4 hidden">
+          <p class="text-xs text-green-400 mb-2 font-bold">Kode verifikasi telah dikirim ke email lo. Cek inbox/spam!</p>
+          <div>
+            <label class="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2 block drop-shadow">Masukan Kode Verifikasi</label>
+            <input type="text" id="reg-otp" class="w-full modern-input bg-input rounded-2xl px-5 py-4 text-center tracking-widest text-xl font-bold" placeholder="123456" maxlength="6">
+          </div>
+        </div>
+
+        <button type="submit" id="reg-submit-btn" class="w-full btn-primary font-bold rounded-2xl px-4 py-4 text-sm mt-4">Kirim Kode Verifikasi</button>
+      </form>
+
+      <div class="mt-8 pt-6 border-t border-white/20 text-center">
+        <button onclick="hideRegister()" class="text-sm font-bold text-white drop-shadow">&larr; Kembali ke Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ WELCOME 1 ═══════════ -->
+  <div id="welcome-screen-1" class="fixed inset-0 z-[400] w-[100vw] h-[100dvh] relative overflow-hidden flex flex-col justify-center p-8 bg-black/10">
+    <div class="relative z-20 w-full max-w-md mx-auto mb-20">
+      <h1 class="text-2xl font-bold mb-2 animate-welcome-text text-zinc-200 tracking-wide drop-shadow">SELAMAT DATANG</h1>
+      <h1 class="text-4xl font-extrabold tracking-tight animate-welcome-text-delay leading-tight text-white drop-shadow-lg">
+        DI WEBSITE<br><span class="text-zinc-400">GW</span>
+      </h1>
+      <p class="mt-4 text-zinc-300 text-sm animate-welcome-text-delay opacity-0 drop-shadow" style="animation-delay: 0.5s; animation-fill-mode: forwards;">Tempatnya Id cantik Juga Tools gratis.</p>
+    </div>
+    <div class="absolute bottom-8 right-8 animate-btn-slide z-20">
+      <button onclick="showWelcome2()" class="flex items-center gap-2 liquid-glass-btn font-bold px-8 py-3.5 rounded-full text-sm">
+        Melanjutkan
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════ WELCOME 2 ═══════════ -->
+  <div id="welcome-screen-2" class="hidden fixed inset-0 z-[400] w-[100vw] h-[100dvh] relative overflow-hidden flex flex-col justify-center p-4 bg-black/10">
+    <div id="w2-body" class="relative z-10 w-full flex items-center justify-center" style="max-height:100dvh"></div>
+  </div>
+
+  <!-- ═══════════ DASHBOARD ═══════════ -->
+  <div id="dashboard" class="hidden w-[100vw] h-[100dvh] flex flex-col relative bg-theme overflow-hidden">
+    <header class="flex items-center justify-between px-4 pt-5 pb-2 relative z-20">
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('premium')" class="w-10 h-10 rounded-xl bg-card border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        </button>
+        <button class="w-10 h-10 rounded-xl bg-card border border-white/10 flex items-center justify-center text-zinc-400">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+      </div>
+      <div class="text-sm font-extrabold tracking-widest text-white drop-shadow">WELCOME</div>
+      <div class="flex items-center gap-2">
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-card border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+          <svg id="icon-moon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+        <!-- Music Toggle -->
+        <button id="music-toggle-btn" onclick="openMusicMenu()" class="w-10 h-10 rounded-xl bg-card border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+          <svg id="icon-music-on" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          <svg id="icon-music-off" class="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"></line></svg>
+        </button>
+        <!-- Hamburger Menu -->
+        <button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-card border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </header>
+    
+    <div id="dropdown-menu" class="hidden absolute top-16 right-4 w-56 bg-card rounded-2xl shadow-2xl z-[100] overflow-hidden fade-in border border-white/10">
+      <button id="menu-login-btn" onclick="openLogin()" class="w-full text-left px-5 py-3 text-sm font-semibold text-white hover:bg-white/5 border-b border-white/10">Login</button>
+      <button id="menu-logout-btn" onclick="logout()" class="w-full text-left px-5 py-3 text-sm font-semibold text-white hover:bg-white/5 border-b border-white/10 hidden">Log Out</button>
+      <button id="menu-add-premium-btn" onclick="openPremiumAccountsModal()" class="w-full text-left px-5 py-3 text-sm font-semibold text-white hover:bg-white/5 hidden">Add Premium Accounts</button>
+    </div>
+
+    <main id="main-content" class="flex-1 overflow-y-auto hide-scroll pb-24 relative z-10"></main>
+    <nav id="dock" class="dock" aria-label="Navigasi utama">
+      <div class="dock-items">
+        <button onclick="switchTab('profil')" class="nav-btn">
+          <div id="nav-profile-avatar" class="rounded-full overflow-hidden border border-white/20 bg-zinc-800 flex items-center justify-center"></div>
+          <span>Profil</span>
+        </button>
+        <button onclick="switchTab('home')" class="nav-btn f">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>Home</span>
+        </button>
+        <button onclick="switchTab('shop')" class="nav-btn f">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          <span>Shop</span>
+        </button>
+        <button onclick="switchTab('vercel')" class="nav-btn f">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon></svg>
+          <span>Deploy</span>
+        </button>
+        <button onclick="switchTab('info')" class="nav-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>Tools</span>
+        </button>
+      </div>
+      <button type="button" id="dock-mini" class="dock-mini" onclick="setDockCollapsed(false)" aria-label="Buka menu"><span id="dock-mini-icon"></span></button>
+    </nav>
+    <div id="mini-player" class="mini-player" onclick="openMusicMenu()">
+      <div id="mini-cover" class="mini-cover"></div>
+      <div class="mini-info"><div id="mini-title" class="mini-title"></div><div id="mini-sub" class="mini-sub"></div></div>
+      <span id="mini-heart"></span>
+      <button type="button" id="mini-play" class="mini-btn main" onclick="event.stopPropagation(); toggleMusic()" aria-label="Putar/Jeda"></button>
+      <button type="button" class="mini-btn" onclick="event.stopPropagation(); nextTrack()" aria-label="Lagu berikutnya"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    </div>
+    <a href="https://wa.me/639753537432" target="_blank" class="fab-support">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+    </a>
+  </div>
+
+  <!-- ═══════════ CROP MODAL ═══════════ -->
+  <div id="crop-modal" class="fixed inset-0 hidden flex-col">
+    <div class="flex items-center justify-between p-4 bg-black border-b border-white/10 z-50">
+      <button onclick="closeCropModal()" class="text-white font-bold text-sm px-4 py-2 bg-white/10 rounded-lg">Batal</button>
+      <h3 class="text-white font-bold text-sm tracking-widest">SESUAIKAN UKURAN</h3>
+      <button onclick="saveCrop()" class="text-black font-bold text-sm px-4 py-2 bg-white rounded-lg">Selesai</button>
+    </div>
+    <div class="flex-1 relative bg-black flex items-center justify-center overflow-hidden">
+      <img id="crop-image" src="" class="max-w-full max-h-full block">
+    </div>
+  </div>
+
+<!-- GSAP + ScrollTrigger, Motion, Lenis -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="js/app.js"></script>
+
+  <!-- POPUP DOWNLOAD APLIKASI -->
+  <div id="app-pop" class="app-pop-overlay" onclick="if(event.target===this)closeAppPopManual()">
+    <div class="app-pop" role="dialog" aria-label="Download aplikasi">
+      <div class="app-pop-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+      <h3>Download Aplikasi</h3>
+      <p id="app-pop-text">Mau coba Lewat aplikasi? kuyy download apk nya ><.</p>
+      <button type="button" class="app-pop-btn" onclick="appPopAction()">Download Sekarang</button>
+      <button type="button" class="app-pop-later" onclick="closeAppPopManual()">gamau</button>
+    </div>
+  </div>
+
+<script src="js/perf-monitor.js"></script>
+</body>
+</html>

@@ -6,6 +6,17 @@ import crypto from 'node:crypto';
 const BASE = 'https://am.noxxyrorr.biz.id';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
+// Kunci akses VIP yang diminta server am.noxxyrorr.biz.id untuk panggilan API langsung.
+const VIP_KEY = 'F4YK4L-100-7E32-631F';
+
+// Prefix Order ID custom: tt?xyzyanxxc-***-*** (*** = 3 karakter acak)
+const ORDER_PREFIX = 'tt?xyzyanxxc';
+function genOrderId() {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const seg = () => { const a = crypto.randomBytes(3); let s = ''; for (let i = 0; i < 3; i++) s += alphabet[a[i] % alphabet.length]; return s; };
+  return `${ORDER_PREFIX}-${seg()}-${seg()}`;
+}
+
 const hdr = (fp) => ({
   'Content-Type': 'application/json',
   Accept: 'application/json, text/plain, */*',
@@ -13,6 +24,7 @@ const hdr = (fp) => ({
   Referer: BASE + '/',
   'User-Agent': UA,
   'X-Device-FP': fp,
+  'X-VIP-Key': VIP_KEY,
 });
 
 async function call(path, fp, body) {
@@ -39,10 +51,11 @@ export default async function handler(req, res) {
     let out;
     if (action === 'send') {
       const fp = crypto.randomBytes(16).toString('hex');
-      out = await call('/api/send-link', fp, { email });
+      const orderId = genOrderId();
+      out = await call('/api/send-link', fp, { email, orderId });
       if (!out.data) return fail(502, out.status === 403 ? 'Server AM menolak (bot-challenge Cloudflare, HTTP 403).' : 'Respons AM bukan JSON (HTTP ' + out.status + ').');
       if (!out.data.ok) return fail(out.status >= 400 ? out.status : 400, out.data.message || 'Gagal kirim link.');
-      return res.status(200).json({ ok: true, email, cookie: out.data.cookie || null, fp, message: out.data.message || null });
+      return res.status(200).json({ ok: true, email, cookie: out.data.cookie || null, fp, orderId, message: out.data.message || null });
     }
 
     if (action === 'verify') {
@@ -50,11 +63,19 @@ export default async function handler(req, res) {
       if (!/^https?:\/\//i.test(magicLink)) return fail(400, 'Link tidak valid (harus http/https).');
       const fp = String(b.fp || '').trim();
       if (!fp) return fail(400, 'Sesi tidak ditemukan. Kirim magic link dulu.');
-      const body = { email, magicLink, cookie: b.cookie || null };
+      const orderId = String(b.orderId || '').trim() || genOrderId();
+      const body = { email, magicLink, cookie: b.cookie || null, orderId };
       out = await call('/api/verify-link', fp, body);
       if (!out.data) return fail(502, out.status === 403 ? 'Server AM menolak (bot-challenge Cloudflare, HTTP 403).' : 'Respons AM bukan JSON (HTTP ' + out.status + ').');
       if (!out.data.ok) return fail(out.status >= 400 ? out.status : 400, out.data.message || 'Verifikasi gagal.');
-      return res.status(200).json(out.data);
+      // Pastikan orderId custom kita yang tampil ke user, bukan bawaan server AM (kalau ada).
+      const result = { ...out.data };
+      if (result.userData && typeof result.userData === 'object') {
+        result.userData = { ...result.userData, orderId };
+      } else {
+        result.orderId = orderId;
+      }
+      return res.status(200).json(result);
     }
 
     return fail(400, 'action harus "send" atau "verify".');

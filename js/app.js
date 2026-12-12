@@ -2016,10 +2016,10 @@
             <span class="badge-voluntary">Sukarela</span>
             <div class="flex gap-4">
               <div class="wanz-icon-box flex-shrink-0">💖</div>
-              <div class="pr-16"><h5 class="font-bold text-sm text-white mb-1">Dukung Admin</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Dukung admin untuk menyiapkan limit di Am Premium lebih banyak, serta merawat website sebisanya.</p></div>
+              <div class="pr-16"><h5 class="font-bold text-sm text-white mb-1">Dukung Admin</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Jangan lupa dukung kreator kecil ini, mungkin nanti limit di am prem v2 bakalan di naikin, serta bill exp nya di ubah.</p></div>
             </div>
             <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-              <div class="flex flex-col"><span class="text-xs font-bold text-white">Tampilkan QR</span><span class="text-[10px] text-zinc-500">Geser untuk menampilkan kode QR dukungan</span></div>
+              <div class="flex flex-col"><span class="text-xs font-bold text-white">Tampilkan QR</span><span class="text-[10px] text-zinc-500">Dukung disini><</span></div>
               <label class="qr-switch">
                 <input type="checkbox" id="qr-toggle" onchange="toggleQR(this)">
                 <span class="qr-switch-track"><span class="qr-switch-thumb"></span></span>

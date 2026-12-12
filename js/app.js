@@ -932,6 +932,12 @@
     if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(handleSuccess).catch(handleError); } else handleError();
   }
 
+  function toggleQR(checkbox) {
+    const wrap = document.getElementById('qr-donate-wrap');
+    if (!wrap) return;
+    wrap.classList.toggle('hidden', !checkbox.checked);
+  }
+
   async function downloadQR(url, filename = 'qr-code.png') {
     try {
       const res = await fetch(url);
@@ -2006,24 +2012,31 @@
       </div>
       <h4 class="text-sm font-bold text-white mb-3 px-1">Layanan Saya</h4>
       <div class="space-y-3 pb-8">
-          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🛡️</div><div><h5 class="font-bold text-sm text-white mb-1">Layanan Aman</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Saya selalu mengutamakan pembeli, salah satunya yaitu dengan keamanan transaksi, saya melayani langsung transaksi itu di WhatsApp jadi memperkecil hal buruk dalam layanan transaksi.</p></div></div>
-          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🕒</div><div><h5 class="font-bold text-sm text-white mb-1">Layanan 24/7</h5><p class="text-[11px] text-zinc-400 leading-relaxed">dikarenakan saya selalu menganggap buyer adalah yang utama, jadi dalam melayani saya siap untuk membalas dengan cepat, sopan, dan menghindari slow ress.</p></div></div>
-          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">💳</div><div><h5 class="font-bold text-sm text-white mb-1">Metode Pembayaran</h5><p class="text-[11px] text-zinc-400 leading-relaxed">jangan panik jika dana belum premium, karena saya sudah menyiapkan QRIS all payment, jadi jangan khawatir.</p></div></div>
-          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🎧</div><div><h5 class="font-bold text-sm text-white mb-1">Butuh Bantuan?</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Gunakan fitur Live Support untuk menghubungi admin jika mengalami kendala.</p></div></div>
           <div class="wanz-card p-4 relative">
             <span class="badge-voluntary">Sukarela</span>
             <div class="flex gap-4">
               <div class="wanz-icon-box flex-shrink-0">💖</div>
               <div class="pr-16"><h5 class="font-bold text-sm text-white mb-1">Dukung Admin</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Dukung admin untuk menyiapkan limit di Am Premium lebih banyak, serta merawat website sebisanya.</p></div>
             </div>
-            <div class="mt-4 pt-4 border-t border-white/10 flex flex-col items-center gap-3">
-              <img src="assets/qr-dukung-admin.png" alt="QR Dukung Admin" class="w-44 h-44 rounded-2xl border border-white/15 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.3)]">
+            <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+              <div class="flex flex-col"><span class="text-xs font-bold text-white">Tampilkan QR</span><span class="text-[10px] text-zinc-500">Geser untuk menampilkan kode QR dukungan</span></div>
+              <label class="qr-switch">
+                <input type="checkbox" id="qr-toggle" onchange="toggleQR(this)">
+                <span class="qr-switch-track"><span class="qr-switch-thumb"></span></span>
+              </label>
+            </div>
+            <div id="qr-donate-wrap" class="hidden mt-4 flex flex-col items-center gap-3">
+              <img src="assets/qr-dukung-admin.png" alt="QR Dukung Admin" class="w-full aspect-square rounded-2xl border border-white/15 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.3)]">
               <button onclick="downloadQR('assets/qr-dukung-admin.png','qr-dukung-admin.png')" class="w-full bg-white/10 border border-white/20 text-white font-bold rounded-xl px-4 py-3 text-xs hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 Download QR
               </button>
             </div>
           </div>
+          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🛡️</div><div><h5 class="font-bold text-sm text-white mb-1">Layanan Aman</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Saya selalu mengutamakan pembeli, salah satunya yaitu dengan keamanan transaksi, saya melayani langsung transaksi itu di WhatsApp jadi memperkecil hal buruk dalam layanan transaksi.</p></div></div>
+          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🕒</div><div><h5 class="font-bold text-sm text-white mb-1">Layanan 24/7</h5><p class="text-[11px] text-zinc-400 leading-relaxed">dikarenakan saya selalu menganggap buyer adalah yang utama, jadi dalam melayani saya siap untuk membalas dengan cepat, sopan, dan menghindari slow ress.</p></div></div>
+          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">💳</div><div><h5 class="font-bold text-sm text-white mb-1">Metode Pembayaran</h5><p class="text-[11px] text-zinc-400 leading-relaxed">jangan panik jika dana belum premium, karena saya sudah menyiapkan QRIS all payment, jadi jangan khawatir.</p></div></div>
+          <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🎧</div><div><h5 class="font-bold text-sm text-white mb-1">Butuh Bantuan?</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Gunakan fitur Live Support untuk menghubungi admin jika mengalami kendala.</p></div></div>
       </div>
     `;
   }

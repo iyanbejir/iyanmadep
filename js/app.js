@@ -932,6 +932,23 @@
     if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(handleSuccess).catch(handleError); } else handleError();
   }
 
+  async function downloadQR(url, filename = 'qr-code.png') {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('fetch gagal');
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+      showToast('QR berhasil diunduh.', 'success');
+    } catch (e) {
+      window.open(url, '_blank');
+      showToast('Gagal unduh otomatis, membuka gambar di tab baru.', 'info');
+    }
+  }
+
   const WA_NUMBER = "639753537432";
   let cropperInstance = null;
   let currentCropType = 'avatar';
@@ -959,6 +976,60 @@
   // ═══════════════════════════════════════════════════════════
   let favorites = JSON.parse(localStorage.getItem('iyan_favorites')) || [];
   let devSearchQuery = '';
+  let shopSearchQuery = '';
+  let cartItems = JSON.parse(localStorage.getItem('iyan_cart')) || [];
+
+  function updateCartBadge() {
+    const el = document.getElementById('cart-badge');
+    if (!el) return;
+    if (cartItems.length > 0) { el.textContent = cartItems.length > 99 ? '99+' : String(cartItems.length); el.classList.remove('hidden'); }
+    else { el.classList.add('hidden'); }
+  }
+  function addToCart(id) {
+    const item = shopStock.find(x => x.id === id);
+    if (item && item.status === 'sold') return showToast('ID ini sudah SOLD.', 'warning');
+    if (cartItems.includes(id)) return showToast('ID ini sudah ada di keranjang.', 'info');
+    cartItems.push(id);
+    localStorage.setItem('iyan_cart', JSON.stringify(cartItems));
+    updateCartBadge();
+    showToast('Ditambahkan ke keranjang.', 'success');
+  }
+  function removeFromCart(id) {
+    cartItems = cartItems.filter(x => x !== id);
+    localStorage.setItem('iyan_cart', JSON.stringify(cartItems));
+    updateCartBadge();
+    openCart();
+  }
+  function chatSeller(id) { window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`yan, mau nanya soal id "${id}"`)}`, '_blank'); }
+  function closeCart() { const ov = document.getElementById('cart-overlay'); if (ov) ov.remove(); }
+  function checkoutCart() {
+    if (cartItems.length === 0) return;
+    const list = cartItems.map((id, i) => `${i + 1}. ${id}`).join('\n');
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`yan, mau beli beberapa id ini:\n${list}`)}`, '_blank');
+  }
+  function openCart() {
+    closeCart();
+    const rows = cartItems.length === 0
+      ? `<p class="text-xs text-zinc-500 text-center py-8">Keranjang kosong.</p>`
+      : cartItems.map(id => {
+          const item = shopStock.find(x => x.id === id);
+          const sold = item && item.status === 'sold';
+          return `<div class="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-xl px-4 py-3 mb-2">
+            <div class="flex flex-col"><span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">ID Account</span><span class="font-mono text-sm font-black text-white tracking-wider">${id}</span>${sold ? '<span class="text-[10px] text-red-400 font-bold mt-0.5">Mungkin sudah SOLD</span>' : ''}</div>
+            <button onclick="removeFromCart('${id}')" class="text-[11px] font-bold text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-lg hover:bg-red-500/20 transition-colors">Hapus</button>
+          </div>`;
+        }).join('');
+    const html = `
+      <div id="cart-overlay" class="mp-overlay" onclick="if(event.target===this) closeCart()">
+        <div class="mp-sheet">
+          <div class="mp-grip"></div>
+          <div class="mp-head"><h3>Keranjang</h3><button class="mp-close" onclick="closeCart()">&times;</button></div>
+          <div class="mb-2">${rows}</div>
+          ${cartItems.length > 0 ? `<button onclick="checkoutCart()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm mt-2">Checkout via WhatsApp</button>` : ''}
+        </div>
+      </div>`;
+    document.body.insertAdjacentHTML('beforeend', html);
+  }
 
   async function loadStockFromJSONBin() {
     try {
@@ -1015,6 +1086,7 @@
     else { document.getElementById('icon-moon').classList.add('hidden'); document.getElementById('icon-sun').classList.remove('hidden'); }
   }
   document.addEventListener('DOMContentLoaded', initTheme);
+  document.addEventListener('DOMContentLoaded', () => updateCartBadge());
 
   const DEFAULTS = { tiktok: 'xyzyanxxc', wa: `wa.me/${WA_NUMBER}`, telegram: 'iyancihuy', developer: 'Iyan', waChannel: 'https://whatsapp.com/channel/0029Vb85UYwFSAt95TGZYy1U' };
   let isBgMuted = sessionStorage.getItem('iyan_bg_muted') === 'true';
@@ -1706,6 +1778,17 @@
               </div>
               <div id="amv2-result" class="hidden"></div>
             </div>
+            <div class="noted-box mt-4">
+              <div class="noted-head">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="13"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                NOTED:
+              </div>
+              <ul>
+                <li>Bebas digunakan untuk premium-in Alight Motion (AM) tanpa harus bayar, 100% free.</li>
+                <li>Am Prem v2 ada batasan verifikasi/limit — di awal cuma dikasih 100 limit, jadi siapa cepat dia dapat 😈.</li>
+                <li>Am Prem bebas diperjualbelikan, mau buka jasa premium-in AM atau apapun terserah. Mau jualan AM pakai website ini juga boleh, yang penting jangan jual website/apk-nya — soalnya ini 100% gratis. Nggak percaya? cek bio TikTok <a href="https://www.tiktok.com/@xyzyanxxc" target="_blank">@xyzyanxxc</a> (sekalian follow ya 😋).</li>
+              </ul>
+            </div>
             </div>
           </div>
         </div>
@@ -1927,8 +2010,88 @@
           <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🕒</div><div><h5 class="font-bold text-sm text-white mb-1">Layanan 24/7</h5><p class="text-[11px] text-zinc-400 leading-relaxed">dikarenakan saya selalu menganggap buyer adalah yang utama, jadi dalam melayani saya siap untuk membalas dengan cepat, sopan, dan menghindari slow ress.</p></div></div>
           <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">💳</div><div><h5 class="font-bold text-sm text-white mb-1">Metode Pembayaran</h5><p class="text-[11px] text-zinc-400 leading-relaxed">jangan panik jika dana belum premium, karena saya sudah menyiapkan QRIS all payment, jadi jangan khawatir.</p></div></div>
           <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🎧</div><div><h5 class="font-bold text-sm text-white mb-1">Butuh Bantuan?</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Gunakan fitur Live Support untuk menghubungi admin jika mengalami kendala.</p></div></div>
+          <div class="wanz-card p-4 relative">
+            <span class="badge-voluntary">Sukarela</span>
+            <div class="flex gap-4">
+              <div class="wanz-icon-box flex-shrink-0">💖</div>
+              <div class="pr-16"><h5 class="font-bold text-sm text-white mb-1">Dukung Admin</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Dukung admin untuk menyiapkan limit di Am Premium lebih banyak, serta merawat website sebisanya.</p></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-white/10 flex flex-col items-center gap-3">
+              <img src="assets/qr-dukung-admin.png" alt="QR Dukung Admin" class="w-44 h-44 rounded-2xl border border-white/15 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.3)]">
+              <button onclick="downloadQR('assets/qr-dukung-admin.png','qr-dukung-admin.png')" class="w-full bg-white/10 border border-white/20 text-white font-bold rounded-xl px-4 py-3 text-xs hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download QR
+              </button>
+            </div>
+          </div>
       </div>
     `;
+  }
+
+  function buildStockListHTML() {
+    const isDeveloper = currentUser && currentUser.role === 'developer';
+    if (shopStock.length === 0) return `<div class="text-center py-8 text-zinc-500 border border-dashed border-white/10 rounded-xl"><p class="text-xs">Belum ada stock ID.</p></div>`;
+    const sortedStock = [...shopStock].sort((a, b) => {
+      const aFav = favorites.includes(a.id);
+      const bFav = favorites.includes(b.id);
+      if (aFav && !bFav) return -1;
+      if (!aFav && bFav) return 1;
+      if (a.status === 'open' && b.status === 'sold') return -1;
+      if (a.status === 'sold' && b.status === 'open') return 1;
+      return 0;
+    });
+    let filteredStock = sortedStock;
+    if (shopSearchQuery) filteredStock = filteredStock.filter(item => item.id.toLowerCase().includes(shopSearchQuery));
+    if (isDeveloper && devSearchQuery) {
+      filteredStock = filteredStock.filter(item =>
+        item.id.toLowerCase().includes(devSearchQuery) ||
+        item.status.toLowerCase().includes(devSearchQuery)
+      );
+    }
+    if (filteredStock.length === 0) return `<div class="text-center py-8 text-zinc-500 border border-dashed border-white/10 rounded-xl"><p class="text-xs">Tidak ada ID yang cocok dengan pencarian.</p></div>`;
+    return filteredStock.map((item) => {
+      const isSold = item.status === 'sold';
+      const isFav = favorites.includes(item.id);
+      let devActions = '';
+      if (isDeveloper) {
+        devActions = `<div class="flex gap-2 mt-3 w-full border-t border-white/10 pt-3">
+            <button onclick="toggleShopStatus('${item.id}')" class="stock-act text-[10px] font-bold px-2 py-1.5 rounded bg-white/5 border border-white/10 text-white flex-1 hover:bg-white/10 transition-colors">${isSold ? 'SET OPEN' : 'SET SOLD'}</button>
+            <button onclick="removeShopStock('${item.id}')" class="stock-del text-[10px] font-bold px-2 py-1.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 flex-1 hover:bg-red-500/20 transition-colors">Hapus</button>
+          </div>`;
+      }
+      const actionsRow = isSold
+        ? `<button disabled class="stock-off w-full bg-[#1a1a1a] text-zinc-600 font-bold rounded-lg py-2.5 text-xs cursor-not-allowed">Tidak Tersedia</button>`
+        : `<div class="flex gap-2">
+            <button onclick="chatSeller('${item.id}')" aria-label="Chat Penjual" title="Chat Penjual" class="stock-chat w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button>
+            <button onclick="addToCart('${item.id}')" aria-label="Masukkan Keranjang" title="Masukkan Keranjang" class="stock-cart w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></button>
+            <button onclick="buyID('${item.id}')" class="stock-buy flex-1 bg-white text-black hover:bg-zinc-200 font-bold rounded-lg py-2.5 text-xs transition-colors shadow-[0_0_15px_rgba(255,255,255,0.1)]">Beli Sekarang</button>
+          </div>`;
+      return `
+        <div class="stock-card ${isFav ? 'stock-fav' : ''} group relative bg-[#121212] border ${isFav ? 'border-yellow-500/50' : 'border-[#2a2a2a] hover:border-white/20'} rounded-xl overflow-hidden transition-all duration-300 mb-3">
+          <div class="flex flex-col p-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                  <button onclick="toggleFavorite('${item.id}')" class="p-1 -ml-1 text-lg transition-transform active:scale-75">
+                      ${isFav ? '⭐' : '☆'}
+                  </button>
+                  <div class="flex flex-col gap-1">
+                      <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">ID Account</span>
+                      <span class="font-mono text-lg font-black ${isFav ? 'text-yellow-400' : 'text-white'} tracking-wider selection:bg-white/20">${item.id}</span>
+                  </div>
+              </div>
+              <div class="flex items-center gap-3"><div class="flex flex-col items-end"><span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">Status</span><span class="text-[10px] font-bold px-2.5 py-1 rounded-md border ${isSold ? 'stock-sold bg-red-500/5 text-red-500 border-red-500/20' : 'stock-ready bg-green-500/5 text-green-500 border-green-500/20'}">${isSold ? 'SOLD' : 'READY'}</span></div></div>
+            </div>
+            <div class="mt-4">
+              ${actionsRow}
+            </div>
+          </div>
+          ${devActions}
+        </div>`;
+    }).join('');
+  }
+  function refreshStockList() {
+    const el = document.getElementById('shop-stock-list');
+    if (el) el.innerHTML = buildStockListHTML();
   }
 
   function renderShop(container) {
@@ -1946,66 +2109,12 @@
             <button onclick="addShopStock()" class="stock-add bg-white text-black font-bold rounded-lg px-4 py-2 text-xs">Tambah</button>
           </div>
           <div class="mt-2 relative">
-             <input type="text" oninput="devSearchQuery = this.value.toLowerCase(); renderShop(document.getElementById('main-content')); setTimeout(()=>document.getElementById('dev-search').focus(),10);" value="${devSearchQuery}" id="dev-search" placeholder="🔍 Cari ID atau Status (open/sold)..." class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-blue-400">
+             <input type="text" oninput="devSearchQuery = this.value.toLowerCase(); refreshStockList();" value="${devSearchQuery}" id="dev-search" placeholder="🔍 Cari ID atau Status (open/sold)..." class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-blue-400">
           </div>
         </div>
       `;
     }
-    
-    let stockHTML = '';
-    if (shopStock.length === 0) stockHTML = `<div class="text-center py-8 text-zinc-500 border border-dashed border-white/10 rounded-xl"><p class="text-xs">Belum ada stock ID.</p></div>`;
-    else {
-      const sortedStock = [...shopStock].sort((a, b) => {
-        const aFav = favorites.includes(a.id);
-        const bFav = favorites.includes(b.id);
-        if (aFav && !bFav) return -1;
-        if (!aFav && bFav) return 1;
-        if (a.status === 'open' && b.status === 'sold') return -1;
-        if (a.status === 'sold' && b.status === 'open') return 1;
-        return 0;
-      });
-      
-      let filteredStock = sortedStock;
-      if (isDeveloper && devSearchQuery) {
-          filteredStock = sortedStock.filter(item => 
-              item.id.toLowerCase().includes(devSearchQuery) || 
-              item.status.toLowerCase().includes(devSearchQuery)
-          );
-      }
-      
-      stockHTML = filteredStock.map((item) => {
-        const isSold = item.status === 'sold';
-        const isFav = favorites.includes(item.id);
-        let devActions = '';
-        if (isDeveloper) {
-          devActions = `<div class="flex gap-2 mt-3 w-full border-t border-white/10 pt-3">
-              <button onclick="toggleShopStatus('${item.id}')" class="stock-act text-[10px] font-bold px-2 py-1.5 rounded bg-white/5 border border-white/10 text-white flex-1 hover:bg-white/10 transition-colors">${isSold ? 'SET OPEN' : 'SET SOLD'}</button>
-              <button onclick="removeShopStock('${item.id}')" class="stock-del text-[10px] font-bold px-2 py-1.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 flex-1 hover:bg-red-500/20 transition-colors">Hapus</button>
-            </div>`;
-        }
-        return `
-          <div class="stock-card ${isFav ? 'stock-fav' : ''} group relative bg-[#121212] border ${isFav ? 'border-yellow-500/50' : 'border-[#2a2a2a] hover:border-white/20'} rounded-xl overflow-hidden transition-all duration-300 mb-3">
-            <div class="flex flex-col p-4">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <button onclick="toggleFavorite('${item.id}')" class="p-1 -ml-1 text-lg transition-transform active:scale-75">
-                        ${isFav ? '⭐' : '☆'}
-                    </button>
-                    <div class="flex flex-col gap-1">
-                        <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">ID Account</span>
-                        <span class="font-mono text-lg font-black ${isFav ? 'text-yellow-400' : 'text-white'} tracking-wider selection:bg-white/20">${item.id}</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3"><div class="flex flex-col items-end"><span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">Status</span><span class="text-[10px] font-bold px-2.5 py-1 rounded-md border ${isSold ? 'stock-sold bg-red-500/5 text-red-500 border-red-500/20' : 'stock-ready bg-green-500/5 text-green-500 border-green-500/20'}">${isSold ? 'SOLD' : 'READY'}</span></div></div>
-              </div>
-              <div class="mt-4">
-                ${isSold ? `<button disabled class="stock-off w-full bg-[#1a1a1a] text-zinc-600 font-bold rounded-lg py-2.5 text-xs cursor-not-allowed">Tidak Tersedia</button>` : `<button onclick="buyID('${item.id}')" class="stock-buy w-full bg-white text-black hover:bg-zinc-200 font-bold rounded-lg py-2.5 text-xs transition-colors shadow-[0_0_15px_rgba(255,255,255,0.1)]">Beli Sekarang</button>`}
-              </div>
-            </div>
-            ${devActions}
-          </div>`;
-      }).join('');
-    }
+    const stockHTML = buildStockListHTML();
     const panelGridHTML = panels.map(p => {
       const isDiscounted = isPromoActive && p.promo !== null;
       const activePrice = isDiscounted ? p.promo : p.price;
@@ -2047,7 +2156,10 @@
               <span class="stock-count text-[10px] font-bold px-3 py-1 rounded-full bg-white/10 border border-white/20">${shopStock.filter(s => s.status === 'open').length} READY</span>
           </div>
           ${devPanel}
-          <div class="space-y-2">${stockHTML}</div>
+          <div class="relative mb-4">
+            <input type="text" inputmode="search" oninput="shopSearchQuery = this.value.toLowerCase(); refreshStockList();" value="${shopSearchQuery}" id="shop-search" placeholder="🔍 Cari ID (misal: 888 atau pola angka rapi)..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-zinc-500 focus:border-white/40">
+          </div>
+          <div class="space-y-2" id="shop-stock-list">${stockHTML}</div>
         </div>
       </div>
     `;

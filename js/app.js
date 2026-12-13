@@ -1774,7 +1774,7 @@
               <div id="am-result" class="hidden"></div>
             </div>
             <div class="sw-panel space-y-3${swHid('am','v2')}" data-k="v2">
-              <p class="text-[11px] text-zinc-400 font-semibold">Am V2 Exp 1 Sept 2027</p>
+              <p class="text-[11px] text-zinc-400 font-semibold">Am V2 Exp 1 Nov 2027</p>
               <input type="email" id="amv2-email" placeholder="Masukkan email target" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <button onclick="sendAMLinkV2()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Kirim Magic Link</button>
               <div id="amv2-step2" class="hidden space-y-3 pt-4 border-t border-white/10 mt-4">

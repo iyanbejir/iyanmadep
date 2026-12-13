@@ -2012,25 +2012,26 @@
       </div>
       <h4 class="text-sm font-bold text-white mb-3 px-1">Layanan Saya</h4>
       <div class="space-y-3 pb-8">
-          <div class="wanz-card p-4 relative">
+          <div id="grp-dukung" class="wanz-card overflow-hidden feature-item relative">
             <span class="badge-voluntary">Sukarela</span>
-            <div class="flex gap-4">
-              <div class="wanz-icon-box flex-shrink-0">💖</div>
-              <div class="pr-16"><h5 class="font-bold text-sm text-white mb-1">Dukung Admin</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Jangan lupa dukung kreator kecil ini, mungkin nanti limit di am prem v2 bakalan di naikin, serta bill exp nya di ubah.</p></div>
+            <div class="p-5 pb-4">
+              <div class="flex gap-4">
+                <div class="wanz-icon-box ti ti-dukung flex-shrink-0"></div>
+                <div class="pr-16"><h5 class="font-bold text-sm text-white mb-1">Dukung Admin</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Jangan lupa dukung kreator kecil ini, mungkin nanti limit di am prem v2 bakalan di naikin, serta bill exp nya di ubah.</p></div>
+              </div>
             </div>
-            <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-              <div class="flex flex-col"><span class="text-xs font-bold text-white">Tampilkan QR</span><span class="text-[10px] text-zinc-500">Dukung disini><</span></div>
-              <label class="qr-switch">
-                <input type="checkbox" id="qr-toggle" onchange="toggleQR(this)">
-                <span class="qr-switch-track"><span class="qr-switch-thumb"></span></span>
-              </label>
-            </div>
-            <div id="qr-donate-wrap" class="hidden mt-4 flex flex-col items-center gap-3">
-              <img src="assets/qr-dukung-admin.png" alt="QR Dukung Admin" class="w-full aspect-square rounded-2xl border border-white/15 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.3)]">
-              <button onclick="downloadQR('assets/qr-dukung-admin.png','qr-dukung-admin.png')" class="w-full bg-white/10 border border-white/20 text-white font-bold rounded-xl px-4 py-3 text-xs hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                Download QR
-              </button>
+            <button onclick="toggleFeature('grp-dukung')" class="w-full flex items-center justify-between px-5 pb-5 -mt-1 text-left">
+              <div class="flex flex-col"><span class="text-xs font-bold text-white">Tampilkan QR</span><span class="text-[10px] text-zinc-500">Dukung disini&gt;&lt;</span></div>
+              <svg class="feature-chevron text-zinc-400" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="feature-content">
+              <div class="border-t border-white/10 pt-5 flex flex-col items-center gap-3">
+                <img src="assets/qr-dukung-admin.png" alt="QR Dukung Admin" class="w-full aspect-square rounded-2xl border border-white/15 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.3)]">
+                <button onclick="downloadQR('assets/qr-dukung-admin.png','qr-dukung-admin.png')" class="w-full bg-white/10 border border-white/20 text-white font-bold rounded-xl px-4 py-3 text-xs hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  Download QR
+                </button>
+              </div>
             </div>
           </div>
           <div class="wanz-card p-4 flex gap-4"><div class="wanz-icon-box flex-shrink-0">🛡️</div><div><h5 class="font-bold text-sm text-white mb-1">Layanan Aman</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Saya selalu mengutamakan pembeli, salah satunya yaitu dengan keamanan transaksi, saya melayani langsung transaksi itu di WhatsApp jadi memperkecil hal buruk dalam layanan transaksi.</p></div></div>
@@ -2884,7 +2885,7 @@
   function _extractOobCode(raw) { if (!raw) return null; let s = String(raw).trim(); try { s = decodeURIComponent(s); } catch(e) {} try { const u = new URL(s); const c = u.searchParams.get('oobCode'); if (c) return c.replace(/[^a-zA-Z0-9_-]/g, ''); } catch(e) {} const m = s.match(/oobCode=([a-zA-Z0-9_-]+)/i); if (m) return m[1]; if (/^[a-zA-Z0-9_-]{10,}$/.test(s) && !s.includes('://')) return s; return null; }
   function _genOrderId() { const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789'; let used = []; try { used = JSON.parse(localStorage.getItem('iyan_am_used_oids') || '[]'); } catch(e) {} for (let i = 0; i < 30; i++) { const arr = new Uint8Array(8); crypto.getRandomValues(arr); let sfx = ''; for (let j = 0; j < 8; j++) sfx += alphabet[arr[j] % 36]; const oid = `${AM_CFG.CUSTOM_ORDER_PREFIX}-${sfx}`; if (!used.includes(oid)) { used.push(oid); try { localStorage.setItem('iyan_am_used_oids', JSON.stringify(used.slice(-500))); } catch(e) {} return oid; } } return `${AM_CFG.CUSTOM_ORDER_PREFIX}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`; }
   function _amErrMsg(data) { if (!data) return 'unknown error'; if (typeof data === 'string') return data; if (data.error) { if (typeof data.error === 'string') return data.error; return data.error.message || JSON.stringify(data.error); } return JSON.stringify(data); }
-  function _amFetchError(e) { const m = e && e.message ? e.message : String(e); if (m === 'Failed to fetch' || m.includes('NetworkError') || m.includes('CORS') || m.includes('Load failed')) return 'Gagal koneksi ke API (kemungkinan CORS / jaringan). Cloud Function kemungkinan butuh backend proxy.'; if (e.name === 'TimeoutError' || m.includes('timeout')) return 'Request timeout. Coba lagi.'; return m; }
+  function _amFetchError(e) { const m = e && e.message ? e.message : String(e); if (/QUOTA_EXCEEDED/i.test(m)) return 'Saat ini, web AM masih mengalami kendala akibat batas kuota global harian server Alight Motion (QUOTA_EXCEEDED) yang telah tercapai.<br><br>Mohon bersabar dan mencoba kembali secara berkala hingga layanan kembali normal. Biasanya sekitar jam 6 sore server AM udah reset harian.<br><br>Saran saya pas nanti servernya udah reset harian, kalian stock aja 1-5 akun, buat jaga-jaga biar kalo server AM nya limit kalian ada stock.<br><br>Terima kasih atas pengertian dan kesabarannya.'; if (m === 'Failed to fetch' || m.includes('NetworkError') || m.includes('CORS') || m.includes('Load failed')) return 'Gagal koneksi ke API (kemungkinan CORS / jaringan). Cloud Function kemungkinan butuh backend proxy.'; if (e.name === 'TimeoutError' || m.includes('timeout')) return 'Request timeout. Coba lagi.'; return m; }
   function skeletonCard(lines = 3) { let linesHtml = ''; for (let i = 0; i < lines; i++) { const w = i === 0 ? 'w-50' : (i === lines - 1 ? 'w-70' : 'w-100'); linesHtml += `<div class="skeleton skeleton-line ${w}"></div>`; } return `<div class="skeleton-card">${linesHtml}</div>`; }
   // Unduh langsung lewat /api/dl (Content-Disposition: attachment) -> tidak buka tab baru.
   function dlLink(url, name) {

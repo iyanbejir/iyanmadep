@@ -1776,7 +1776,7 @@
             </div>
             <div class="sw-panel space-y-3${swHid('am','v2')}" data-k="v2">
               <p class="text-[11px] text-zinc-400 font-semibold">Am V2 Exp 1 Sept 2027</p>
-              <div class="grid grid-cols-2 gap-2" aria-label="Statistik aktivitas"><div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[10px] text-zinc-400">Total aktivitas</div><div id="am-stats-v2-total" class="mt-1 text-lg font-bold text-white">0</div></div><div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[10px] text-zinc-400">Aktivitas hari ini</div><div id="am-stats-v2-today" class="mt-1 text-lg font-bold text-white">0</div></div><div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[10px] text-zinc-400">Total limit</div><div id="am-stats-v2-limit" class="mt-1 text-lg font-bold text-white">0/100</div></div></div>
+              <div class="grid grid-cols-2 gap-2" aria-label="Statistik aktivitas"><div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[10px] text-zinc-400">Total aktivitas</div><div id="am-stats-v2-total" class="mt-1 text-lg font-bold text-white">0</div></div><div class="rounded-xl border border-white/10 bg-white/5 p-3"><div class="text-[10px] text-zinc-400">Aktivitas hari ini</div><div id="am-stats-v2-today" class="mt-1 text-lg font-bold text-white">0</div></div></div>
               <input type="email" id="amv2-email" placeholder="Masukkan email target" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <button onclick="sendAMLinkV2()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Kirim Magic Link</button>
               <div id="amv2-step2" class="hidden space-y-3 pt-4 border-t border-white/10 mt-4">
@@ -2979,7 +2979,7 @@
       for (const [field,value] of Object.entries({
         total:shared?.[version]?.total ?? own.length,
         today:shared?.[version]?.today ?? today,
-        ...(version==='v2'?{limit:shared?.v2?.limit ?? Math.max(0,100-own.length)+'/100'}:{})
+
       })) {
         const el=document.getElementById('am-stats-'+version+'-'+field);
         if(el && el.textContent!==String(value)) el.textContent=String(value);

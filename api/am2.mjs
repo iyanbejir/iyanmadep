@@ -10,7 +10,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 // Dengan kunci ini terpasang, server mereka OTOMATIS memakai prefix Order ID custom milik akun
 // (terbukti dari riwayat: "TTxyzyanxxc-7437") — jadi kita tidak perlu lagi membuat/mengirim
 // Order ID sendiri dari sisi kita. Cukup kirim header ini, lalu teruskan apa adanya respons mereka.
-const VIP_KEY = 'F4YK4L-100-7E32-631F';
+const VIP_KEY = 'F4YK4L-200-BD2D-8371';
 
 const hdr = (fp) => ({
   'Content-Type': 'application/json',

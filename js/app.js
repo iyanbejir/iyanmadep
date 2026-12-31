@@ -1380,8 +1380,7 @@
     const dots = Array.from({ length: W2_PAGES }, (_, k) => `<button type="button" onclick="welcome2Go(${k})" aria-label="Lembar ${k + 1}" class="h-2 rounded-full transition-all ${k === _w2Step ? 'w-6 bg-current' : 'w-2 bg-current opacity-30'}"></button>`).join('');
     return (last ? w2Page2() : w2Page1()) + `
       <div class="flex justify-center gap-2 mt-5 mb-4">${dots}</div>
-      <button type="button" class="w2-go" onclick="welcome2Next()">${last ? 'Mulai' : 'Oke, lanjut'}</button>
-      ${last ? '' : '<button type="button" class="w2-skip w2-mono" onclick="proceedToDashboard()">Lewati catatan</button>'}`;
+      <button type="button" class="w2-go" onclick="welcome2Next()">${last ? 'Mulai' : 'Oke, lanjut'}</button>`;
   }
   function renderWelcome2() {
     const body = document.getElementById('w2-body'); if (!body) return;
@@ -1396,7 +1395,7 @@
   }
   function welcome2Go(k) { _w2Step = Math.max(0, Math.min(W2_PAGES - 1, k)); renderWelcome2(); }
   function welcome2Next() { if (_w2Step >= W2_PAGES - 1) return proceedToDashboard(); welcome2Go(_w2Step + 1); }
-  function showWelcome2() { document.getElementById('welcome-screen-1').classList.add('hidden'); document.getElementById('welcome-screen-2').classList.remove('hidden'); _w2Step = 0; renderWelcome2(); }
+  function showWelcome2() { document.getElementById('welcome-screen-2').classList.remove('hidden'); _w2Step = 0; renderWelcome2(); }
   async function proceedToDashboard() {
     // Tunggu pemulihan sesi (biasanya sudah selesai selama intro), maksimal 2.5 dtk
     await Promise.race([authReady, new Promise(r => setTimeout(r, 2500))]);
@@ -1420,7 +1419,7 @@
   }
 
   function showDashboard() {
-    ['login-screen', 'register-screen', 'welcome-screen-1', 'welcome-screen-2'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+    ['login-screen', 'register-screen', 'welcome-screen-2'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
     document.getElementById('dashboard').classList.remove('hidden');
     applyUserChrome();
     switchTab('home');
@@ -1686,6 +1685,7 @@
           <div class="ytm-res" id="ytm-res"></div>
         </div>
       </div>
+      ${renderRecentActivityHTML()}
       <h4 class="text-sm font-bold text-white mb-3 px-1">Menu Cepat</h4>
       <div class="grid grid-cols-2 gap-3 mb-6">
         <button onclick="switchTab('info'); setTimeout(() => openTool('am','v1'), 200)" class="wanz-card p-5 text-left flex flex-col justify-between min-h-[120px]">
@@ -1774,7 +1774,7 @@
               <div id="am-result" class="hidden"></div>
             </div>
             <div class="sw-panel space-y-3${swHid('am','v2')}" data-k="v2">
-              <p class="text-[11px] text-zinc-400 font-semibold">Am V2 Exp 1 Nov 2027</p>
+              <p class="text-[11px] text-zinc-400 font-semibold">Am V2 Exp 1 Sept 2027</p>
               <input type="email" id="amv2-email" placeholder="Masukkan email target" class="w-full modern-input bg-input rounded-xl px-5 py-3.5 text-sm placeholder-zinc-500 text-white">
               <button onclick="sendAMLinkV2()" class="w-full btn-primary font-bold rounded-xl px-4 py-3.5 text-sm">Kirim Magic Link</button>
               <div id="amv2-step2" class="hidden space-y-3 pt-4 border-t border-white/10 mt-4">
@@ -2012,7 +2012,7 @@
       </div>
       <h4 class="text-sm font-bold text-white mb-3 px-1">Layanan Saya</h4>
       <div class="space-y-3 pb-8">
-          <div id="grp-dukung" class="wanz-card overflow-hidden feature-item relative">
+          <div id="grp-dukung" class="wanz-card overflow-hidden feature-item relative cursor-pointer" onclick="toggleFeature('grp-dukung')">
             <span class="badge-voluntary">Sukarela</span>
             <div class="p-5 pb-4">
               <div class="flex gap-4">
@@ -2020,12 +2020,8 @@
                 <div class="pr-16"><h5 class="font-bold text-sm text-white mb-1">Dukung Admin</h5><p class="text-[11px] text-zinc-400 leading-relaxed">Jangan lupa dukung kreator kecil ini, mungkin nanti limit di am prem v2 bakalan di naikin, serta bill exp nya di ubah.</p></div>
               </div>
             </div>
-            <button onclick="toggleFeature('grp-dukung')" class="w-full flex items-center justify-between px-5 pb-5 -mt-1 text-left">
-              <div class="flex flex-col"><span class="text-xs font-bold text-white">Tampilkan QR</span><span class="text-[10px] text-zinc-500">Dukung disini&gt;&lt;</span></div>
-              <svg class="feature-chevron text-zinc-400" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
             <div class="feature-content">
-              <div class="border-t border-white/10 pt-5 flex flex-col items-center gap-3">
+              <div class="border-t border-white/10 pt-5 px-5 pb-5 flex flex-col items-center gap-3" onclick="event.stopPropagation()">
                 <img src="assets/qr-dukung-admin.png" alt="QR Dukung Admin" class="w-full aspect-square rounded-2xl border border-white/15 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.3)]">
                 <button onclick="downloadQR('assets/qr-dukung-admin.png','qr-dukung-admin.png')" class="w-full bg-white/10 border border-white/20 text-white font-bold rounded-xl px-4 py-3 text-xs hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
                   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -2068,7 +2064,7 @@
       const isFav = favorites.includes(item.id);
       let devActions = '';
       if (isDeveloper) {
-        devActions = `<div class="flex gap-2 mt-3 w-full border-t border-white/10 pt-3">
+        devActions = `<div class="flex gap-2 mx-5 mb-5 mt-1 w-auto border-t border-white/10 pt-4">
             <button onclick="toggleShopStatus('${item.id}')" class="stock-act text-[10px] font-bold px-2 py-1.5 rounded bg-white/5 border border-white/10 text-white flex-1 hover:bg-white/10 transition-colors">${isSold ? 'SET OPEN' : 'SET SOLD'}</button>
             <button onclick="removeShopStock('${item.id}')" class="stock-del text-[10px] font-bold px-2 py-1.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 flex-1 hover:bg-red-500/20 transition-colors">Hapus</button>
           </div>`;
@@ -2081,21 +2077,21 @@
             <button onclick="buyID('${item.id}')" class="stock-buy flex-1 bg-white text-black hover:bg-zinc-200 font-bold rounded-lg py-2.5 text-xs transition-colors shadow-[0_0_15px_rgba(255,255,255,0.1)]">Beli Sekarang</button>
           </div>`;
       return `
-        <div class="stock-card ${isFav ? 'stock-fav' : ''} group relative bg-[#121212] border ${isFav ? 'border-yellow-500/50' : 'border-[#2a2a2a] hover:border-white/20'} rounded-xl overflow-hidden transition-all duration-300 mb-3">
-          <div class="flex flex-col p-4">
+        <div class="stock-card stock-card-glass ${isFav ? 'stock-fav' : ''} group relative rounded-2xl overflow-hidden transition-all duration-300 mb-4"${isFav ? ' style="border-color:rgba(234,179,8,.55)"' : ''}>
+          <div class="flex flex-col p-5">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-3">
                   <button onclick="toggleFavorite('${item.id}')" class="p-1 -ml-1 text-lg transition-transform active:scale-75">
                       ${isFav ? '⭐' : '☆'}
                   </button>
-                  <div class="flex flex-col gap-1">
+                  <div class="flex flex-col gap-1.5">
                       <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">ID Account</span>
                       <span class="font-mono text-lg font-black ${isFav ? 'text-yellow-400' : 'text-white'} tracking-wider selection:bg-white/20">${item.id}</span>
                   </div>
               </div>
               <div class="flex items-center gap-3"><div class="flex flex-col items-end"><span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">Status</span><span class="text-[10px] font-bold px-2.5 py-1 rounded-md border ${isSold ? 'stock-sold bg-red-500/5 text-red-500 border-red-500/20' : 'stock-ready bg-green-500/5 text-green-500 border-green-500/20'}">${isSold ? 'SOLD' : 'READY'}</span></div></div>
             </div>
-            <div class="mt-4">
+            <div class="mt-5">
               ${actionsRow}
             </div>
           </div>
@@ -2887,6 +2883,41 @@
   function _amErrMsg(data) { if (!data) return 'unknown error'; if (typeof data === 'string') return data; if (data.error) { if (typeof data.error === 'string') return data.error; return data.error.message || JSON.stringify(data.error); } return JSON.stringify(data); }
   function _amFetchError(e) { const m = e && e.message ? e.message : String(e); if (/QUOTA_EXCEEDED/i.test(m)) return 'Saat ini, web AM masih mengalami kendala akibat batas kuota global harian server Alight Motion (QUOTA_EXCEEDED) yang telah tercapai.<br><br>Mohon bersabar dan mencoba kembali secara berkala hingga layanan kembali normal. Biasanya sekitar jam 6 sore server AM udah reset harian.<br><br>Saran saya pas nanti servernya udah reset harian, kalian stock aja 1-5 akun, buat jaga-jaga biar kalo server AM nya limit kalian ada stock.<br><br>Terima kasih atas pengertian dan kesabarannya.'; if (m === 'Failed to fetch' || m.includes('NetworkError') || m.includes('CORS') || m.includes('Load failed')) return 'Gagal koneksi ke API (kemungkinan CORS / jaringan). Cloud Function kemungkinan butuh backend proxy.'; if (e.name === 'TimeoutError' || m.includes('timeout')) return 'Request timeout. Coba lagi.'; return m; }
   function skeletonCard(lines = 3) { let linesHtml = ''; for (let i = 0; i < lines; i++) { const w = i === 0 ? 'w-50' : (i === lines - 1 ? 'w-70' : 'w-100'); linesHtml += `<div class="skeleton skeleton-line ${w}"></div>`; } return `<div class="skeleton-card">${linesHtml}</div>`; }
+
+  // ── TERBARU (riwayat aktivitas tools, lokal per-device) ──────────────
+  const RECENT_ACTIVITY_KEY = 'iyan_recent_activity';
+  function logRecentActivity(label, icon, detail) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_ACTIVITY_KEY) || '[]'); } catch (e) {}
+    list.unshift({ label, icon: icon || '🛠️', detail: detail || '', t: Date.now() });
+    list = list.slice(0, 20);
+    try { localStorage.setItem(RECENT_ACTIVITY_KEY, JSON.stringify(list)); } catch (e) {}
+    const sec = document.getElementById('recent-activity-section');
+    if (sec) sec.outerHTML = renderRecentActivityHTML();
+  }
+  function recentActivityTimeLabel(t) {
+    const diffMin = Math.round((Date.now() - t) / 60000);
+    if (diffMin < 1) return 'Baru saja';
+    if (diffMin < 60) return diffMin + ' menit lalu';
+    const diffH = Math.round(diffMin / 60);
+    if (diffH < 24) return diffH + ' jam lalu';
+    return Math.round(diffH / 24) + ' hari lalu';
+  }
+  function renderRecentActivityHTML() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_ACTIVITY_KEY) || '[]'); } catch (e) {}
+    const body = list.length
+      ? `<div class="space-y-2">${list.slice(0, 3).map(a => `
+      <div class="wanz-card p-3 flex items-center gap-3">
+        <div class="wanz-icon-box" style="width:38px;height:38px;min-width:38px;font-size:1rem">${a.icon}</div>
+        <div class="min-w-0 flex-1"><div class="font-bold text-xs text-white truncate">${iyEsc(a.label)}</div><div class="text-[10px] text-zinc-400">${a.detail ? iyEsc(a.detail) + ' · ' : ''}${recentActivityTimeLabel(a.t)}</div></div>
+      </div>`).join('')}</div>`
+      : `<div class="wanz-card p-4 text-center"><p class="text-[11px] text-zinc-400">Belum ada aktivitas. Pakai salah satu tools di bawah dan muncul di sini.</p></div>`;
+    return `<div id="recent-activity-section" class="mb-6">
+      <h4 class="text-sm font-bold text-white mb-3 px-1">Terbaru</h4>
+      ${body}
+    </div>`;
+  }
   // Unduh langsung lewat /api/dl (Content-Disposition: attachment) -> tidak buka tab baru.
   function dlLink(url, name) {
     let u = String(url || '');
@@ -2944,9 +2975,9 @@
   // ── AM PREMIUM V2 (lewat proxy backend, hindari CORS) ────────────────────
   async function sendAMLinkV2() { const email = document.getElementById('amv2-email')?.value.trim(); if (!email) return alert('Masukkan email target!'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('Format email tidak valid!'); const btn = document.querySelector('button[onclick="sendAMLinkV2()"]'); const oldText = btn ? btn.textContent : ''; if (btn) { btn.textContent = '⏳ Mengirim...'; btn.disabled = true; } const r = document.getElementById('amv2-result'); r.classList.remove('hidden'); r.innerHTML = skeletonCard(3); try { const res = await fetch(AM_V2_CFG.SEND_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', email }), signal: AbortSignal.timeout(AM_V2_CFG.TIMEOUT) }); const data = await _amv2Parse(res); amPremiumV2State = { email, cookie: data.cookie || null, fp: data.fp || null }; document.getElementById('amv2-step2').classList.remove('hidden'); r.innerHTML = `<div class="bg-white/5 rounded-xl p-4 border border-white/10"><p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-1">Status</p><p class="font-semibold text-sm status-success">✓ Magic link terkirim ke ${email}. Cek inbox/spam Gmail, lalu tempel link di kolom bawah.</p></div>`; } catch(e) { r.innerHTML = `<div class="bg-white/5 rounded-xl p-4 border border-white/10"><p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-1">Status</p><p class="font-semibold text-sm status-error">❌ ${_amFetchError(e)}</p></div>`; } finally { if (btn) { btn.textContent = oldText; btn.disabled = false; } } }
   async function verifyAMLinkV2() { const link = document.getElementById('amv2-magic-link')?.value.trim(); if (!link) return alert('Masukkan magic link dulu!'); if (!amPremiumV2State.email) return alert('Kirim magic link dulu!'); if (!/^https?:\/\//i.test(link)) return alert('Link tidak valid (harus http/https).'); const { email, cookie, fp } = amPremiumV2State; const btn = document.querySelector('button[onclick="verifyAMLinkV2()"]'); const oldText = btn ? btn.textContent : ''; if (btn) { btn.textContent = '⏳ Memproses...'; btn.disabled = true; } const r = document.getElementById('amv2-result'); r.classList.remove('hidden'); r.innerHTML = skeletonCard(3); try { const res = await fetch(AM_V2_CFG.VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'verify', email, magicLink: link, cookie, fp }), signal: AbortSignal.timeout(AM_V2_CFG.TIMEOUT) }); const data = await _amv2Parse(res); const u = data.userData || {}; r.innerHTML = `<div class="bg-white/5 rounded-xl p-4 border border-white/10"><p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-1">Status</p><p class="font-semibold text-sm status-success">✓ Premium Berhasil Diaktifkan!</p><p class="text-xs text-zinc-400 mt-2">📧 ${u.email || email}</p><p class="text-xs text-zinc-400">👤 ${u.displayName || '-'}</p><p class="text-xs text-zinc-400">💎 ${u.tier || 'Alight Motion Pro VIP'}</p><p class="text-xs text-zinc-400">⏳ Aktif s/d: ${u.validUntil || '-'}</p><p class="font-mono font-bold text-sm select-all mt-1 text-white">Order ID: ${u.orderId || '-'}</p></div>`; try { const list = JSON.parse(localStorage.getItem('iyan_am_premium_v2') || '[]'); list.push({ email, order_id: u.orderId || null, created_at: new Date().toISOString(), by: currentUser ? currentUser.username : 'guest' }); localStorage.setItem('iyan_am_premium_v2', JSON.stringify(list)); } catch(e) {} amPremiumV2State = { email: null, cookie: null, fp: null }; document.getElementById('amv2-step2').classList.add('hidden'); document.getElementById('amv2-magic-link').value = ''; } catch(e) { r.innerHTML = `<div class="bg-white/5 rounded-xl p-4 border border-white/10"><p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-1">Status</p><p class="font-semibold text-sm status-error">❌ ${_amFetchError(e)}</p></div>`; } finally { if (btn) { btn.textContent = oldText; btn.disabled = false; } } }
-  async function findAMPreset() { const url = document.getElementById('amf-url')?.value.trim(); const result = document.getElementById('amf-result'); if (!url) return alert('Masukkan URL TikTok!'); result.classList.remove('hidden'); result.innerHTML = skeletonMedia(); try { const res = await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(url)}`); const data = await res.json(); if (data.code !== 0 || !data.data) throw new Error(data.msg || 'Gagal ambil info video'); const desc = data.data.title || ''; const alightLinks = extractAlightLinks(desc); if (alightLinks.length > 0) result.innerHTML = `<div class="bg-white/5 rounded-xl p-3 border border-white/10"><p class="text-[10px] text-zinc-400 mb-2">Ditemukan ${alightLinks.length} link Alight Motion:</p>${alightLinks.map(l => `<a href="${l}" target="_blank" class="block bg-white/10 hover:bg-white/20 text-white text-xs p-2 rounded mb-1 break-all">${l}</a>`).join('')}</div>`; else result.innerHTML = `<div class="bg-white/5 rounded-xl p-3 border border-white/10 text-xs text-zinc-300 text-center">Preset tidak ditemukan di deskripsi video.</div>`; } catch (e) { result.innerHTML = `<div class="bg-white/10 border border-white/20 rounded-xl p-3 text-xs text-white text-center">❌ ${e.message}</div>`; } }
+  async function findAMPreset() { const url = document.getElementById('amf-url')?.value.trim(); const result = document.getElementById('amf-result'); if (!url) return alert('Masukkan URL TikTok!'); result.classList.remove('hidden'); result.innerHTML = skeletonMedia(); try { const res = await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(url)}`); const data = await res.json(); if (data.code !== 0 || !data.data) throw new Error(data.msg || 'Gagal ambil info video'); const desc = data.data.title || ''; const alightLinks = extractAlightLinks(desc); if (alightLinks.length > 0) { logRecentActivity('Cari Preset AM', '🔎', alightLinks.length + ' link'); result.innerHTML = `<div class="bg-white/5 rounded-xl p-3 border border-white/10"><p class="text-[10px] text-zinc-400 mb-2">Ditemukan ${alightLinks.length} link Alight Motion:</p>${alightLinks.map(l => `<a href="${l}" target="_blank" class="block bg-white/10 hover:bg-white/20 text-white text-xs p-2 rounded mb-1 break-all">${l}</a>`).join('')}</div>`; } else result.innerHTML = `<div class="bg-white/5 rounded-xl p-3 border border-white/10 text-xs text-zinc-300 text-center">Preset tidak ditemukan di deskripsi video.</div>`; } catch (e) { result.innerHTML = `<div class="bg-white/10 border border-white/20 rounded-xl p-3 text-xs text-white text-center">❌ ${e.message}</div>`; } }
   function extractAlightLinks(text, results = []) { if (!text) return results; const regex = /https?:\/\/(?:alight(?:motion)?\.(?:link|com|app)\/[^\s]+)/gi; const matches = text.match(regex) || []; for (const m of matches) if (!results.includes(m)) results.push(m); return results; }
-  async function downloadTiktok() { const url = document.getElementById('tt-url')?.value.trim(); const result = document.getElementById('tt-result'); if (!url) return alert('Masukkan URL TikTok!'); result.classList.remove('hidden'); result.innerHTML = skeletonMedia(); try { const res = await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(url)}`); const data = await res.json(); if (data.code !== 0 || !data.data) throw new Error(data.msg || 'Gagal ambil video'); const v = data.data; result.innerHTML = `<div class="bg-white/5 rounded-xl p-3 border border-white/10"><img src="${v.cover}" class="w-full rounded-lg mb-3" /><p class="text-xs font-bold text-white mb-1">${(v.title || 'Video TikTok').slice(0, 100)}</p><p class="text-[10px] text-zinc-400 mb-3">👤 ${v.author?.nickname || 'Unknown'}</p><div class="grid grid-cols-2 gap-2"><a href="${dlLink(v.play, 'tiktok-video.mp4')}" download class="bg-white text-black text-center font-bold rounded-lg py-2 text-[11px]">Video (No WM)</a><a href="${dlLink(v.music_info?.play || v.music, 'tiktok-audio.mp3')}" download class="bg-white/10 text-white text-center font-bold rounded-lg py-2 text-[11px] border border-white/20">Audio</a></div></div>`; } catch (e) { result.innerHTML = `<div class="bg-white/10 border border-white/20 rounded-xl p-3 text-xs text-white text-center">❌ Gagal: ${e.message}</div>`; } }
+  async function downloadTiktok() { const url = document.getElementById('tt-url')?.value.trim(); const result = document.getElementById('tt-result'); if (!url) return alert('Masukkan URL TikTok!'); result.classList.remove('hidden'); result.innerHTML = skeletonMedia(); try { const res = await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(url)}`); const data = await res.json(); if (data.code !== 0 || !data.data) throw new Error(data.msg || 'Gagal ambil video'); const v = data.data; logRecentActivity('TikTok Downloader', '📥'); result.innerHTML = `<div class="bg-white/5 rounded-xl p-3 border border-white/10"><img src="${v.cover}" class="w-full rounded-lg mb-3" /><p class="text-xs font-bold text-white mb-1">${(v.title || 'Video TikTok').slice(0, 100)}</p><p class="text-[10px] text-zinc-400 mb-3">👤 ${v.author?.nickname || 'Unknown'}</p><div class="grid grid-cols-2 gap-2"><a href="${dlLink(v.play, 'tiktok-video.mp4')}" download class="bg-white text-black text-center font-bold rounded-lg py-2 text-[11px]">Video (No WM)</a><a href="${dlLink(v.music_info?.play || v.music, 'tiktok-audio.mp3')}" download class="bg-white/10 text-white text-center font-bold rounded-lg py-2 text-[11px] border border-white/20">Audio</a></div></div>`; } catch (e) { result.innerHTML = `<div class="bg-white/10 border border-white/20 rounded-xl p-3 text-xs text-white text-center">❌ Gagal: ${e.message}</div>`; } }
 
 
   // ── CHANNEL REACTION ─────────────────────────────────────
@@ -3006,6 +3037,7 @@
       try { json = JSON.parse(raw); } catch (e) {}
       if (!res.ok) throw new Error(`HTTP ${res.status} - ${raw.slice(0, 200)}`);
       const status = json ? (json.status ?? json.success ?? json.ok ?? 'OK') : 'OK';
+      logRecentActivity('Channel Reaction', '👍');
       result.innerHTML = `<div class="bg-white/5 rounded-xl p-4 border border-white/10"><p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-1">Status</p><p class="font-semibold text-sm status-success">✓ Reaksi terkirim ke postingan.</p><p class="text-[11px] text-zinc-400 mt-2">Emoji: ${emoji} &middot; Status API: ${status}</p></div>`;
       // sukses -> kasih jeda 10 detik sebelum bisa kirim lagi (tersimpan, tahan refresh)
       _rchStartCooldown(btn);
@@ -3179,6 +3211,7 @@
       const j = await res.json();
       if (!j.status || !j.image) throw new Error(j.message || 'Gagal menghapus background');
       const png = 'data:image/png;base64,' + j.image;
+      logRecentActivity('Remove Background', '🧼');
       toolBox('rmbg-result', `<div class="bg-white/5 rounded-xl p-4 border border-white/10 text-center">
         <div style="background:repeating-conic-gradient(#8886 0% 25%, transparent 0% 50%) 50% / 20px 20px;border-radius:10px;overflow:hidden" class="mb-3"><img src="${png}" class="w-full" alt="Hasil"></div>
         <a href="${png}" download="removed-background.png" class="inline-block bg-white text-black font-bold rounded-lg px-6 py-2 text-xs">Download PNG</a>
@@ -3220,6 +3253,7 @@
       const previews = media.slice(0, 10).map(m => m.type === 'video'
         ? `<video src="${safe(m.url)}" controls playsinline preload="metadata" referrerpolicy="no-referrer" class="w-full rounded-lg"></video>`
         : `<img src="${safe(m.url)}" referrerpolicy="no-referrer" loading="lazy" class="w-full rounded-lg" alt="">`).join('');
+      logRecentActivity('Instagram Downloader', '📥', d.title ? String(d.title).slice(0, 40) : '');
       toolBox('igdl-result', `<div class="bg-white/5 rounded-xl p-3 border border-white/10">
         <div class="space-y-2 mb-3">${previews || (d.thumbnail && safe(d.thumbnail) ? `<img src="${safe(d.thumbnail)}" referrerpolicy="no-referrer" class="w-full rounded-lg" alt="">` : '')}</div>
         <p class="text-xs font-bold text-white mb-1">${iyEsc(String(d.title || 'Instagram').slice(0, 150))}</p>
@@ -3247,6 +3281,7 @@
         const label = [m.type, m.quality, m.extension].filter(Boolean).map(iyEsc).join(' · ') || ('Media ' + (i + 1));
         return `<a href="${safe(m.url) ? iyEsc(dlLink(m.url, (d.platform || 'media') + '-' + (i + 1) + (m.extension && /^[a-z0-9]{2,4}$/i.test(m.extension) ? '.' + m.extension.toLowerCase() : ''))) : '#'}" download class="${i === 0 ? 'bg-white text-black' : 'bg-white/10 text-white border border-white/20'} text-center font-bold rounded-lg py-2 px-2 text-[11px] uppercase">${label}</a>`;
       }).join('');
+      logRecentActivity('Downloader', '📥', d.platform ? iyEsc(d.platform) : '');
       toolBox('md-result', `<div class="bg-white/5 rounded-xl p-3 border border-white/10">
         ${d.thumbnail && safe(d.thumbnail) ? `<img src="${safe(d.thumbnail)}" referrerpolicy="no-referrer" class="w-full rounded-lg mb-3" alt="">` : ''}
         <p class="text-xs font-bold text-white mb-1">${iyEsc(String(d.title || 'Media').slice(0, 120))}</p>
@@ -3287,6 +3322,7 @@
         if (ir.ok) { const ib = await ir.blob(); if (window._rmbg2Url) URL.revokeObjectURL(window._rmbg2Url); shown = window._rmbg2Url = URL.createObjectURL(ib); dl = true; }
       } catch (e) {}
       const su = iyEsc(shown), ou = iyEsc(url);
+      logRecentActivity('Remove Background v2', '🧼');
       toolBox('rmbg2-result', `<div class="bg-white/5 rounded-xl p-4 border border-white/10 text-center">
         <div style="background:repeating-conic-gradient(#8886 0% 25%, transparent 0% 50%) 50% / 20px 20px;border-radius:10px;overflow:hidden" class="mb-3"><img src="${su}" referrerpolicy="no-referrer" class="w-full" alt="Hasil"></div>
         <a href="${su}" ${dl ? 'download="removed-background-v2.png"' : 'target="_blank" rel="noopener noreferrer"'} class="inline-block bg-white text-black font-bold rounded-lg px-6 py-2 text-xs">${dl ? 'Download PNG' : 'Buka Gambar'}</a>
@@ -3672,6 +3708,7 @@
     toolBox('pk-result', skeletonMedia());
     try {
       const canvas = await _pkRender({ mainText: _pkTitleCase(raw), channelName, viewsCount, uploadTime });
+      logRecentActivity('Peak Thumbnail', '🖼️');
       await _cvShow('pk-result', canvas, 'peak-thumbnail.png', 'image/png');
     } catch (e) { toolErr('pk-result', e.message); }
     finally { toolBtn(sel, false, 'Buat Peak Thumbnail'); }
@@ -3757,6 +3794,7 @@
         catch (e) { throw new Error('Karakter bawaan gagal dimuat (server gambar memblokir). Upload foto karakter sendiri.'); }
       }
       const canvas = await _qcRender({ quote, author, img, family });
+      logRecentActivity('Quoted Char', '🖼️');
       await _cvShow('qc-result', canvas, 'quoted-char.jpg', 'image/jpeg', 0.95);
     } catch (e) { toolErr('qc-result', e.message); }
     finally { if (objUrl) URL.revokeObjectURL(objUrl); toolBtn(sel, false, 'Buat Quoted Char'); }
@@ -3869,6 +3907,7 @@
     toolBox('tm-result', skeletonMedia());
     try {
       const canvas = await _tmRender({ subText, customTitle });
+      logRecentActivity('Timothy Ronald Meme', '🖼️');
       await _cvShow('tm-result', canvas, 'timothy-ronald.png', 'image/png');
     } catch (e) { toolErr('tm-result', e.message); }
     finally { toolBtn(sel, false, 'Buat Gambar'); }
@@ -3914,6 +3953,7 @@
       const j = await res.json();
       if (!j.status || !j.url) throw new Error(j.message || 'Upscale gagal');
       const u = iyEsc(j.url);
+      logRecentActivity('iLoveIMG Upscale', '🔍', scale + 'x');
       toolBox('ilimg-result', `<div class="bg-white/5 rounded-xl p-4 border border-white/10 text-center">
         <p class="font-semibold text-sm status-success mb-3">✓ Upscale ${scale}x berhasil</p>
         <img src="${u}" referrerpolicy="no-referrer" class="w-full rounded-lg mb-3" alt="Hasil upscale">
@@ -3938,6 +3978,7 @@
       const j = await res.json();
       if (!j.status || !j.url) throw new Error(j.message || 'Link tujuan tidak ditemukan');
       const u = iyEsc(j.url);
+      logRecentActivity('Bypass Link', '🔗');
       toolBox('bp-result', `<div class="bg-white/5 rounded-xl p-4 border border-white/10">
         <p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-1">Status</p>
         <p class="font-semibold text-sm status-success">✓ Bypass berhasil</p>
@@ -3972,6 +4013,7 @@
           <p class="text-[10px] text-zinc-400 truncate mb-1">${s.user ? '@' + iyEsc(s.user) : ''}${s.animated ? ' · GIF' : ''}</p>
           <a href="/api/tiktok-sticker?dl=${encodeURIComponent(s.url)}" class="block bg-white text-black font-bold rounded-md py-1.5 text-[10px]">Download</a></div>`;
       }).join('');
+      logRecentActivity('TikTok Sticker', '🏷️', j.count + ' stiker');
       toolBox('tstk-result', `<div class="bg-white/5 rounded-xl p-4 border border-white/10">
         <p class="font-semibold text-sm status-success mb-1">✓ ${j.count} stiker ditemukan</p>
         <p class="text-[10px] text-zinc-400 mb-3">${j.scanned} komentar dipindai${j.video && j.video.author ? ' · @' + iyEsc(j.video.author) : ''}</p>
@@ -4202,7 +4244,8 @@
 
   // ── BOOTSTRAP ─────────────────────────────────────────────
   (function boot() {
-    // Intro (welcome-screen-1) sudah tampil dari HTML -> animasi selalu jalan, tidak ada layar kosong.
+    // Intro (welcome-screen-2 / catatan) langsung dirender saat boot, tampilan sambutan pertama sudah dihapus.
+    renderWelcome2();
     initSmoothScroll();
     initEnhancer();
 

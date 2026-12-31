@@ -2903,13 +2903,25 @@
     if (diffH < 24) return diffH + ' jam lalu';
     return Math.round(diffH / 24) + ' hari lalu';
   }
+  // Ikon "Terbaru" mengikuti gambar layanan asalnya (dicari dari nama fitur).
+  function recentActivityIcon(a) {
+    const l = String(a.label || '');
+    const cls = /^AM |preset/i.test(l) ? 'ti-am'
+      : /instagram/i.test(l) ? 'ti-ig'
+      : /downloader|sticker/i.test(l) ? 'ti-tt'
+      : /reaction/i.test(l) ? 'ti-wa'
+      : /text to image|meme thumbnail|quote anime|peak|quoted|timothy/i.test(l) ? 'ti-img'
+      : /to url|bypass/i.test(l) ? 'ti-clock'
+      : /background/i.test(l) ? 'ti-anime' : '';
+    return `<div class="wanz-icon-box ${cls ? 'ti ' + cls : ''}" style="width:38px;height:38px;min-width:38px;font-size:1rem">${cls ? '' : a.icon}</div>`;
+  }
   function renderRecentActivityHTML() {
     let list = [];
     try { list = JSON.parse(localStorage.getItem(RECENT_ACTIVITY_KEY) || '[]'); } catch (e) {}
     const body = list.length
       ? `<div class="space-y-2">${list.slice(0, 3).map(a => `
       <div class="wanz-card p-3 flex items-center gap-3">
-        <div class="wanz-icon-box" style="width:38px;height:38px;min-width:38px;font-size:1rem">${a.icon}</div>
+        ${recentActivityIcon(a)}
         <div class="min-w-0 flex-1"><div class="font-bold text-xs text-white truncate">${iyEsc(a.label)}</div><div class="text-[10px] text-zinc-400">${a.detail ? iyEsc(a.detail) + ' · ' : ''}${recentActivityTimeLabel(a.t)}</div></div>
       </div>`).join('')}</div>`
       : `<div class="wanz-card p-4 text-center"><p class="text-[11px] text-zinc-400">Belum ada aktivitas. Pakai salah satu tools di bawah dan muncul di sini.</p></div>`;

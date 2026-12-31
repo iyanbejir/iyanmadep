@@ -1718,6 +1718,20 @@
         </p>
       </div>
 
+      <!-- KATA KATA 1 -->
+      <div class="wanz-card p-5 border-l-4 border-l-white/40 bg-gradient-to-r from-white/5 to-transparent relative overflow-hidden mb-3">
+        <p class="text-xs text-zinc-300 leading-relaxed font-medium italic">
+          "satu zaman berlalu, zaman lain terbentang. selamat natal dan tahun baru, semoga dao kedamaian menyertai setiap jiwa."
+        </p>
+      </div>
+
+      <!-- KATA KATA 2 -->
+      <div class="wanz-card p-5 border-l-4 border-l-white/40 bg-gradient-to-r from-white/5 to-transparent relative overflow-hidden mb-3">
+        <p class="text-xs text-zinc-300 leading-relaxed font-medium italic">
+          "kalo impianmu pernah di bunuh karena keadaan ekonomi, semoga impian anak anakmu tidak di bunuh oleh hal yang sama."
+        </p>
+      </div>
+
       <!-- KOTAK TAMBAHAN 1: QURAN -->
       <div class="wanz-card p-5 border-l-4 border-l-white/40 bg-gradient-to-r from-white/5 to-transparent relative overflow-hidden mb-3">
         <p class="text-right text-lg text-white font-serif mb-3" dir="rtl">وَمَا رَبُّكَ بِغَافِلٍ عَمَّا تَعْمَلُونَ</p>
